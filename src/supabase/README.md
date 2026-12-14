@@ -33,3 +33,22 @@ select id, 'Your Name', email, 'super_admin' from auth.users where email = 'you@
 6. Restart the admin (`npm run dev`) and sign in with that email and password.
 
 Staff roles: `super_admin`, `support`, `finance`. Add more staff the same way (steps 3 and 4).
+
+## Documents, staff and daily check (run in this order, SQL Editor → New query)
+| File | What it does |
+|---|---|
+| `migrations/0003_detail_views.sql` | extra columns for the Loads / Bookings / Reports drawers |
+| `migrations/0005_storage.sql` | private `documents` bucket, who can open files, per-document review, `doc_items` in `admin_accounts` |
+| `migrations/0006_staff.sql` | Super Admin can change staff roles; last Super Admin is protected |
+| `migrations/0007_cron.sql` | runs `daily_expiry_check()` every day at 16:00 UTC (needs pg_cron) |
+| `migrations/0004_email.sql` | **paused** until SMTP is ready |
+
+### Deploy the `staff-admin` function (needed for Add / Remove staff)
+Dashboard → Edge Functions → **Deploy a new function** → name `staff-admin` → paste `functions/staff-admin/index.ts` → Deploy.
+Leave "Verify JWT" ON. No secrets to add (`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are built in).
+
+### Password links need the redirect allowed
+Dashboard → Authentication → URL Configuration: Site URL `http://localhost:5173`, and add `http://localhost:5173/set-password` to Redirect URLs.
+
+### Document file paths
+Files live in the `documents` bucket as `<profile_id>/<file>`, and `documents.storage_path` holds that path.

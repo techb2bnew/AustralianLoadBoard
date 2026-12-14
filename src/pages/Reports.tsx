@@ -5,12 +5,14 @@ import { ago, dt } from '../lib/format'
 import { useSelId } from '../lib/useSelId'
 import { useFeedback } from '../components/Feedback'
 import { Badge, Drawer, Person } from '../components/ui'
+import { Pager, usePaged } from '../components/Pager'
 
 export default function Reports() {
   const { confirm, toast } = useFeedback()
   const reports = useStore((s) => s.reports)
   const [selId, setSel] = useSelId()
   const sel = reports.find((r) => r.id === selId)
+  const { rows, pager } = usePaged(reports)
 
   async function resolve(id: string) {
     if (await confirm({ title: `Resolve report ${id}?`, message: 'Mark this complaint as handled.', confirmLabel: 'Mark resolved', tone: 'good' })) {
@@ -21,11 +23,11 @@ export default function Reports() {
     <>
       <div className="card tw"><table>
         <thead><tr><th>Report</th><th>Against</th><th>Reported by</th><th>Reason</th><th>When</th><th>Status</th><th /></tr></thead>
-        <tbody>{reports.map((r) => (
+        <tbody>{rows.map((r) => (
           <tr key={r.id} className="click" onClick={() => setSel(r.id)}><td><b>{r.id}</b></td><td><Person name={r.against} /></td><td>{r.by}</td><td>{r.reason}</td><td>{ago(r.date)}</td>
             <td><Badge tone={r.status === 'open' ? 'amber' : 'good'}>{r.status}</Badge></td>
             <td>{r.status === 'open' && <button className="btn sm" onClick={(e) => { e.stopPropagation(); resolve(r.id) }}>Mark resolved</button>}</td></tr>))}</tbody>
-      </table></div>
+      </table><Pager {...pager} /></div>
 
       {sel && (
         <Drawer onClose={() => setSel(null)}>

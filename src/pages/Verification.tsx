@@ -6,6 +6,7 @@ import { ago } from '../lib/format'
 import { useFeedback } from '../components/Feedback'
 import { Avatar, Badge, Drawer, Empty, Person, roleTone } from '../components/ui'
 import { DocList } from '../components/Docs'
+import { Pager, usePaged } from '../components/Pager'
 import type { Account } from '../lib/types'
 
 export default function Verification() {
@@ -17,6 +18,7 @@ export default function Verification() {
   const [rejecting, setRejecting] = useState(false)
   const [reason, setReason] = useState('')
   const queue = accounts.filter((a) => a.status === 'pending')
+  const { rows, pager } = usePaged(queue)
   const close = () => { setSelId(null); setRejecting(false); setReason('') }
 
   return (
@@ -25,7 +27,7 @@ export default function Verification() {
         {queue.length === 0 ? <Empty>All caught up. No one is waiting.</Empty> : (
           <div className="tw"><table>
             <thead><tr><th>Applicant</th><th>Role</th><th>Business / ABN</th><th>State</th><th>Submitted</th><th /></tr></thead>
-            <tbody>{queue.map((a) => (
+            <tbody>{rows.map((a) => (
               <tr key={a.id} className="click" onClick={() => setSelId(a.id)}>
                 <td><Person name={a.name} sub={a.email} /></td>
                 <td><Badge tone={roleTone[a.role]}>{ROLE_LABEL[a.role]}</Badge></td>
@@ -33,7 +35,7 @@ export default function Verification() {
                 <td>{a.state}</td><td>{ago(a.submitted)}</td>
                 <td><button className="btn sm p">Review</button></td>
               </tr>))}</tbody>
-          </table></div>)}
+          </table><Pager {...pager} /></div>)}
       </div>
 
       {sel && (

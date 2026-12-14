@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { actions, useStore } from '../lib/store'
 import { d, dt, money } from '../lib/format'
+import { Pager, usePaged } from '../components/Pager'
 import { JOB_STEPS } from '../lib/types'
 import { useSelId } from '../lib/useSelId'
 import { useFeedback } from '../components/Feedback'
@@ -17,6 +18,7 @@ export default function Loads() {
   const [selId, setSel] = useSelId()
   const special = new Set(cats.filter((c) => c.special).map((c) => c.name))
   const sel = loads.find((l) => l.id === selId)
+  const { rows, pager } = usePaged(loads)
   const booking = sel && bookings.find((b) => b.loadId === sel.id)
 
   async function remove(id: string, status: string) {
@@ -29,14 +31,14 @@ export default function Loads() {
     <>
       <div className="card tw"><table>
         <thead><tr><th>Load</th><th>Category</th><th>Route</th><th>Pickup</th><th>Rate</th><th>Posted by</th><th>Status</th><th /></tr></thead>
-        <tbody>{loads.map((l) => (
-          <tr key={l.id} className="click" onClick={() => setSel(l.id)}><td><b>{l.id}</b></td>
+        <tbody>{rows.map((l) => (
+          <tr key={l.id} className="click" onClick={() => setSel(l.id)}><td><b className="lid">{l.id}</b></td>
             <td>{l.category} {special.has(l.category) && <Badge tone="amber">Special</Badge>}</td>
-            <td><div className="rt"><span>{l.from}</span><ArrowRight size={14} /><span>{l.to}</span></div></td><td>{l.pickup}</td>
-            <td>{money(l.rate, l.rateType)}<small>{l.negotiable ? 'Negotiable' : 'Fixed'}</small></td>
+            <td><div className="rt"><span>{l.from}</span><ArrowRight size={14} /><span>{l.to}</span></div></td><td className="nw">{d(l.pickup)}</td>
+            <td className="nw"><b>{money(l.rate, l.rateType)}</b><small>{l.negotiable ? 'Negotiable' : 'Fixed'}</small></td>
             <td>{l.poster}</td><td><Badge tone={tone[l.status]}>{l.status}</Badge></td>
-            <td>{(l.status === 'open' || l.status === 'booked') && <button className="btn sm d" onClick={(e) => { e.stopPropagation(); remove(l.id, l.status) }}>Remove</button>}</td></tr>))}</tbody>
-      </table></div>
+            <td>{(l.status === 'open' || l.status === 'booked') && <button className="btn sm d ghost" onClick={(e) => { e.stopPropagation(); remove(l.id, l.status) }}>Remove</button>}</td></tr>))}</tbody>
+      </table><Pager {...pager} /></div>
 
       {sel && (
         <Drawer onClose={() => setSel(null)}>

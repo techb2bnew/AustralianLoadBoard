@@ -5,20 +5,22 @@ import { JOB_STEPS } from '../lib/types'
 import { dt } from '../lib/format'
 import { useSelId } from '../lib/useSelId'
 import { Badge, Drawer, Person } from '../components/ui'
+import { Pager, usePaged } from '../components/Pager'
 
 export default function Bookings() {
   const bookings = useStore((s) => s.bookings)
   const [selId, setSel] = useSelId()
   const sel = bookings.find((b) => b.id === selId)
+  const { rows, pager } = usePaged(bookings)
   return (
     <>
       <div className="card tw"><table>
         <thead><tr><th>Booking</th><th>Route</th><th>Transport company</th><th>Driver</th><th>Progress</th><th>Step</th></tr></thead>
-        <tbody>{bookings.map((b) => (
+        <tbody>{rows.map((b) => (
           <tr key={b.id} className="click" onClick={() => setSel(b.id)}><td><b>{b.id}</b><small>{b.loadId}</small></td><td>{b.route}</td><td>{b.carrier}</td><td><Person name={b.driver} /></td>
             <td><div className="steps">{JOB_STEPS.map((_, i) => <i key={i} className={i <= b.step ? 'on' : ''} />)}</div></td>
             <td><Badge tone={b.step === 5 ? 'good' : 'teal'}>{JOB_STEPS[b.step]}</Badge></td></tr>))}</tbody>
-      </table></div>
+      </table><Pager {...pager} /></div>
 
       {sel && (
         <Drawer onClose={() => setSel(null)}>

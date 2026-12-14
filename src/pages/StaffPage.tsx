@@ -5,6 +5,7 @@ import { STAFF_ROLE_LABEL, useAuth } from '../lib/auth'
 import { useFeedback } from '../components/Feedback'
 import { Badge, Drawer, Person } from '../components/ui'
 import type { StaffRole } from '../lib/types'
+import { Pager, usePaged } from '../components/Pager'
 
 const ROLES: StaffRole[] = ['super_admin', 'support', 'finance']
 const BLURB: Record<StaffRole, string> = {
@@ -18,6 +19,7 @@ export default function StaffPage() {
   const { user } = useAuth()
   const { confirm, toast } = useFeedback()
   const staff = useStore((s) => s.staff)
+  const { rows: staffRows, pager } = usePaged(staff)
   const [adding, setAdding] = useState(false)
   const [form, setForm] = useState({ name: '', email: '', role: 'support' as StaffRole })
   const [busy, setBusy] = useState(false)
@@ -39,7 +41,7 @@ export default function StaffPage() {
         <button className="btn p" onClick={() => setAdding(true)}><Plus size={16} /> Add staff</button></div>
         <div className="tw"><table>
           <thead><tr><th>Name</th><th>Role</th><th /></tr></thead>
-          <tbody>{staff.map((s) => { const me = s.id === user?.id; return (
+          <tbody>{staffRows.map((s) => { const me = s.id === user?.id; return (
             <tr key={s.id}>
               <td><Person name={s.name} sub={s.email} />{me && <small style={{ marginLeft: 46 }}>You</small>}</td>
               <td>
@@ -56,6 +58,7 @@ export default function StaffPage() {
               </td>
             </tr>) })}</tbody>
         </table></div>
+        <Pager {...pager} />
       </div>
       <div className="grid3" style={{ marginTop: 16 }}>
         {ROLES.map((r) => <div className="card" key={r}><Badge tone={tone[r]}>{STAFF_ROLE_LABEL[r]}</Badge><p style={{ color: 'var(--muted)', fontSize: 13, margin: '10px 0 0' }}>{BLURB[r]}</p></div>)}

@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Wallet, Clock, BadgeCheck, PackageSearch, Truck, Check, X, Ban, Trash2, Settings2, Tags, Flag, ShieldCheck } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { ROLE_LABEL, useStore } from '../lib/store'
-import { ago } from '../lib/format'
+import { ago, d as fmtDate } from '../lib/format'
+import { expiringSoon } from '../lib/expiry'
 import { Avatar, Badge, Donut, Stat, roleTone } from '../components/ui'
 
 const ROLE_COLOR = { sender: '#0E7490', broker: '#6D28D9', carrier: '#D97706', driver: '#15803D' }
@@ -15,6 +16,8 @@ export default function Dashboard() {
   const bookings = useStore((s) => s.bookings)
   const reports = useStore((s) => s.reports)
   const audit = useStore((s) => s.audit)
+  const warnDays = useStore((s) => s.settings.expiry_warning_days)
+  const expiring = expiringSoon(accounts, warnDays)
   const by = (st: string) => accounts.filter((a) => a.status === st).length
   const queue = accounts.filter((a) => a.status === 'pending')
   const roles = (Object.keys(ROLE_LABEL) as (keyof typeof ROLE_LABEL)[]).map((r) => ({ r, n: accounts.filter((a) => a.role === r).length }))
@@ -65,9 +68,21 @@ export default function Dashboard() {
           {roles.map(({ r, n }) => <div className="bar" key={r}><span>{ROLE_LABEL[r]}</span><div><em style={{ width: `${(n / max) * 100}%`, background: ROLE_COLOR[r] }} /></div><b>{n}</b></div>)}
           <h3 style={{ margin: '18px 0 10px' }}>Needs attention</h3>
           <Link to="/verification" className="alert warn att"><ShieldCheck size={16} /> {by('pending')} accounts waiting for verification</Link>
+          {expiring.length > 0 && <Link to="/dashboard#expiring" className="alert warn att"><Clock size={16} /> {expiring.length} licences or documents expiring soon</Link>}
           <Link to="/reports" className="alert bad att"><Flag size={16} /> {reports.filter((r) => r.status === 'open').length} open reports from users</Link>
         </div>
       </div>
+
+      {expiring.length > 0 && (
+        <div className="card" id="expiring"><h3>Expiring soon ({expiring.length})</h3>
+          <div className="exl">{expiring.slice(0, 8).map((e) => (
+            <Link to={`/users?id=${e.accountId}`} className="exr" key={e.key}>
+              <Avatar name={e.name} size={32} />
+              <div className="qm"><b>{e.name}</b><small>{e.what} · {fmtDate(e.date)}</small></div>
+              <Badge tone={e.days < 0 ? 'bad' : e.days <= 7 ? 'amber' : 'grey'}>{e.days < 0 ? `Expired ${-e.days} d ago` : e.days === 0 ? 'Today' : `${e.days} d left`}</Badge>
+            </Link>))}</div>
+          {expiring.length > 8 && <p style={{ color: 'var(--muted)', fontSize: 13, margin: '10px 0 0' }}>and {expiring.length - 8} more. Users get an in-app notification {warnDays} days before.</p>}
+        </div>)}
     </>
   )
 }

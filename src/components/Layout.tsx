@@ -1,10 +1,12 @@
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
-import { LayoutDashboard, ShieldCheck, Users, PackageSearch, Truck, Tags, Flag, Settings, ScrollText, LogOut, Route, UserCog } from 'lucide-react'
+import { LayoutDashboard, ShieldCheck, Users, PackageSearch, Truck, Tags, Flag, Settings, ScrollText, LogOut, Route, UserCog, ChevronDown } from 'lucide-react'
 import { ACCESS, STAFF_ROLE_LABEL, useAuth } from '../lib/auth'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { setLiveListener, useStore } from '../lib/store'
 import { isDemo } from '../supabase/client'
 import { useFeedback } from './Feedback'
+import { Avatar } from './ui'
+import Loader from './Loader'
 
 export const MODULES = [
   { key: 'dashboard', label: 'Dashboard', sub: 'Platform overview', icon: LayoutDashboard },
@@ -24,10 +26,19 @@ export default function Layout() {
   const { confirm, toast } = useFeedback()
   const loc = useLocation()
   const [live, setLive] = useState(false)
+  const [menu, setMenu] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!menu) return
+    const down = (e: MouseEvent) => { if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenu(false) }
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false) }
+    document.addEventListener('mousedown', down); document.addEventListener('keydown', key)
+    return () => { document.removeEventListener('mousedown', down); document.removeEventListener('keydown', key) }
+  }, [menu])
   useEffect(() => { setLiveListener(setLive); return () => setLiveListener(() => {}) }, [])
   const loaded = useStore((s) => s.loaded)
   const pending = useStore((s) => s.accounts.filter((a) => a.status === 'pending').length)
-  if (!ready) return <div className="boot">Loading…</div>
+  if (!ready) return <Loader full label="" />
   if (!user) return <Navigate to="/login" replace />
   const allowed = ACCESS[user.role]
   const key = loc.pathname.split('/')[1] || 'dashboard'
@@ -50,10 +61,23 @@ export default function Layout() {
       </nav>
       <div className="main">
         <header className="top">
-          <div><h1>{mod?.label}</h1><p>{mod?.sub}</p></div>
-          {isDemo ? <span className="demo">Demo data · Supabase not connected</span> : <span className={`livep ${live ? 'on' : ''}`}><i />{live ? 'Live' : 'Connecting…'}</span>}
+          <div className="ttl">{mod && <span className="ticon"><mod.icon size={20} /></span>}<div><h1>{mod?.label}</h1><p>{mod?.sub}</p></div></div>
+          <div className="tright">
+            {isDemo && <span className="demo">Demo data · Supabase not connected</span>}
+            <div className="umenu" ref={menuRef}>
+              <button title={user.name} className={`uchip ${menu ? 'open' : ''}`} onClick={() => setMenu((v) => !v)} aria-haspopup="menu" aria-expanded={menu}>
+                <Avatar name={user.name} size={30} /><span><b>{user.name}</b><small>{STAFF_ROLE_LABEL[user.role]}</small></span><ChevronDown size={14} className="chev" />
+              </button>
+              {menu && (
+                <div className="upop" role="menu">
+                  <div className="uph"><Avatar name={user.name} size={36} /><div><b>{user.name}</b><small>{STAFF_ROLE_LABEL[user.role]}</small></div></div>
+                  <button role="menuitem" className="uout" onClick={async () => { setMenu(false); if (await confirm({ title: 'Sign out?', message: 'You will need to sign in again to continue.', confirmLabel: 'Sign out', tone: 'primary' })) { signOut(); toast('Signed out', 'info') } }}><LogOut size={15} /> Sign out</button>
+                </div>
+              )}
+            </div>
+          </div>
         </header>
-        <main className="page">{loaded ? <Outlet /> : <div className="boot">Loading data…</div>}</main>
+        <main className="page">{loaded ? <Outlet /> : <Loader label="Loading your data" />}</main>
       </div>
     </div>
   )

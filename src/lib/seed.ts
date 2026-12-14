@@ -1,5 +1,6 @@
 import type { Account, AuditEntry, Booking, BookingEvent, Category, Load, Report, Settings, Staff } from './types'
 
+const inDays = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10)
 const day = (n: number) => new Date(Date.now() - n * 864e5).toISOString()
 
 const baseAccounts: Account[] = [
@@ -58,7 +59,7 @@ export const seedAccounts: Account[] = baseAccounts.map((a) => ({
   docItems: a.docs.map((label, i) => ({
     id: `${a.id}-d${i}`, label, kind: 'other',
     status: a.status === 'verified' ? 'verified' as const : a.status === 'rejected' && i === 0 ? 'rejected' as const : 'pending' as const,
-    expiresOn: /Insurance/.test(label) ? '2027-03-31' : undefined,
+    expiresOn: /Insurance/.test(label) ? (a.id === 'a6' ? inDays(12) : a.id === 'a10' ? inDays(-3) : '2027-03-31') : undefined,
     path: `demo/${a.id}/${i}.png`,
   })),
 }))
