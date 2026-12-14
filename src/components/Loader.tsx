@@ -32,7 +32,7 @@ export default function Loader({ full, label = 'Loading' }: { full?: boolean; la
           <i><Route size={22} /></i>
         </div>
                 <div className="road">
-          <span className="truck"><BigTruck /></span>
+          <span className="ldr-truck"><BigTruck /></span>
           <span className="line" />
         </div>
         <small>Load Board · Australia</small>
