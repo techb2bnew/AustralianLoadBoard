@@ -1,0 +1,70 @@
+export type StaffRole = 'super_admin' | 'support' | 'finance'
+export type AppRole = 'sender' | 'broker' | 'carrier' | 'driver'
+export type AccountStatus = 'pending' | 'verified' | 'rejected' | 'suspended'
+
+export type DocStatus = 'pending' | 'verified' | 'rejected'
+export interface DocItem { id: string; label: string; kind: string; status: DocStatus; expiresOn?: string; path?: string }
+
+export interface Staff { id: string; name: string; email: string; role: StaffRole }
+
+export interface Account {
+  id: string
+  name: string
+  role: AppRole
+  business: string
+  abn: string
+  email: string
+  phone: string
+  state: string
+  submitted: string
+  status: AccountStatus
+  docs: string[]
+  docItems?: DocItem[]
+  licence?: { number: string; cls: string; expiry: string }
+  reason?: string
+}
+
+export interface Load {
+  id: string
+  category: string
+  from: string
+  to: string
+  pickup: string
+  rate: number
+  rateType: string
+  negotiable: boolean
+  poster: string
+  status: 'open' | 'booked' | 'closed' | 'removed'
+  posterId?: string
+  deliveryDate?: string
+  truckType?: string
+  weightKg?: number
+  pallets?: number
+  litres?: number
+  notes?: string
+  createdAt?: string
+}
+
+export const JOB_STEPS = ['Booked', 'Dispatched', 'Loaded', 'In transit', 'Delivered', 'ePOD submitted'] as const
+
+export interface BookingEvent { step: number; at: string; note?: string }
+
+export interface Booking {
+  id: string
+  loadId: string
+  route: string
+  carrier: string
+  driver: string
+  step: number
+  rate?: number
+  createdAt?: string
+  events?: BookingEvent[]
+}
+
+export interface Category { id: string; name: string; special: boolean; enabled: boolean }
+
+export interface Report { id: string; against: string; by: string; reason: string; date: string; status: 'open' | 'resolved'; againstId?: string; byId?: string; loadId?: string }
+
+export interface AuditEntry { id: string; at: string; actor: string; action: string; target: string }
+
+export interface Settings { abn_check_enabled: boolean; expiry_warning_days: number; support_email: string }
