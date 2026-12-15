@@ -42,9 +42,9 @@ export default function Loads() {
         {shown.length === 0 ? <Empty>No {tab} loads.</Empty> : <div className="tw"><table>
         <thead><tr><th>Load</th><th>Category</th><th>Route</th><th>Pickup</th><th>Rate</th><th>Posted by</th><th>Status</th><th /></tr></thead>
         <tbody>{rows.map((l) => (
-          <tr key={l.id} className="click" onClick={() => setSel(l.id)}><td><b className="lid">{l.id}</b>{l.parentId ? <small>Passed on from {l.parentId}</small> : childOf(l.id) ? <small>Passed on as {childOf(l.id)!.id}</small> : null}</td>
+          <tr key={l.id} className="click" onClick={() => setSel(l.id)}><td><b className="lid">{l.id}</b></td>
             <td>{l.category} {special.has(l.category) && <Badge tone="amber">Special</Badge>}</td>
-            <td><div className="rt"><span>{l.from}</span><ArrowRight size={14} /><span>{l.to}</span></div></td><td className="nw">{d(l.pickup)}</td>
+            <td><div className="rt"><span>{l.from}</span><ArrowRight size={14} /><span>{l.to}</span></div></td><td className="nw">{d(l.pickup)}{l.parentId ? <small>Pass-on of {l.parentId}</small> : childOf(l.id) ? <small>Pass-on: {childOf(l.id)!.id}</small> : null}</td>
             <td className="nw"><b>{money(l.rate, l.rateType)}</b><small>{l.negotiable ? 'Negotiable' : 'Fixed'}</small></td>
             <td>{l.poster}</td><td><Badge tone={tone[l.status]}>{l.status}</Badge></td>
             <td>{(l.status === 'open' || l.status === 'booked') && <button className="btn sm d ghost" onClick={(e) => { e.stopPropagation(); remove(l.id, l.status) }}>Remove</button>}</td></tr>))}</tbody>
