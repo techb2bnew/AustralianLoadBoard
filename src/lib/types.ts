@@ -43,6 +43,7 @@ export interface Load {
   litres?: number
   notes?: string
   createdAt?: string
+  parentId?: string // set when a broker passed another load on as this one
 }
 
 export const JOB_STEPS = ['Booked', 'Dispatched', 'Loaded', 'In transit', 'Delivered', 'ePOD submitted'] as const
