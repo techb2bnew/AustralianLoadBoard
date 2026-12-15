@@ -9,7 +9,9 @@ import { DocList } from '../components/Docs'
 import { Pager, usePaged } from '../components/Pager'
 
 export default function Users() {
-  const accounts = useStore((s) => s.accounts)
+  // New sign-ups wait in Verification. This page lists only people who were approved (verified, or suspended later).
+  const all = useStore((s) => s.accounts)
+  const accounts = all.filter((a) => a.status === 'verified' || a.status === 'suspended')
   const { user } = useAuth()
   const { confirm, toast } = useFeedback()
   const [q, setQ] = useState('')
@@ -26,7 +28,7 @@ export default function Users() {
         <input placeholder="Search name, business, email or ABN" value={q} onChange={(e) => setQ(e.target.value)} />
         <select value={role} onChange={(e) => setRole(e.target.value)}><option value="all">All roles</option>{Object.entries(ROLE_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
       </div>
-      <div className="pills">{['all', 'pending', 'verified', 'rejected', 'suspended'].map((s) => (
+      <div className="pills">{['all', 'verified', 'suspended'].map((s) => (
         <button key={s} className={`pill2 ${st === s ? 'on' : ''}`} onClick={() => setSt(s)}>{s === 'all' ? 'All' : s[0].toUpperCase() + s.slice(1)}<span>{s === 'all' ? accounts.length : accounts.filter((a) => a.status === s).length}</span></button>))}</div>
       {filtered.length === 0 ? <Empty>No accounts match.</Empty> : (
         <div className="tw"><table>
@@ -34,13 +36,13 @@ export default function Users() {
           <tbody>{rows.map((a) => (
             <tr key={a.id} className="click" onClick={() => setSelId(a.id)}>
               <td><Person name={a.name} sub={a.email} /></td><td><Badge tone={roleTone[a.role]}>{ROLE_LABEL[a.role]}</Badge></td>
-              <td>{a.business}<small>{formatAbn(a.abn)}</small></td><td>{a.state}</td><td><StatusBadge s={a.status} /></td>
+              <td>{a.business || '—'}{a.abn ? <small>{formatAbn(a.abn)}</small> : null}</td><td>{a.state || '—'}</td><td><StatusBadge s={a.status} /></td>
             </tr>))}</tbody>
         </table><Pager {...pager} /></div>)}
       {live && (
         <Drawer onClose={() => setSelId(null)}>
           <div className="dhead"><Avatar name={live.name} size={56} /><div><h2>{live.name}</h2><div style={{ display: 'flex', gap: 6, marginTop: 4 }}><Badge tone={roleTone[live.role]}>{ROLE_LABEL[live.role]}</Badge><StatusBadge s={live.status} /></div></div></div>
-          <dl className="kv"><dt>Business</dt><dd>{live.business}</dd><dt>ABN</dt><dd>{formatAbn(live.abn)}</dd><dt>Email</dt><dd>{live.email}</dd><dt>Phone</dt><dd>{live.phone}</dd><dt>State</dt><dd>{live.state}</dd>
+          <dl className="kv"><dt>Business</dt><dd>{live.business || '—'}</dd><dt>ABN</dt><dd>{live.abn ? formatAbn(live.abn) : '—'}</dd><dt>Email</dt><dd>{live.email}</dd><dt>Phone</dt><dd>{live.phone}</dd><dt>State</dt><dd>{live.state}</dd>
             {live.licence && <><dt>Licence</dt><dd>{live.licence.number} · {live.licence.cls} · exp {live.licence.expiry}</dd></>}
             {live.reason && <><dt>Note</dt><dd>{live.reason}</dd></>}</dl>
           <div><b style={{ fontSize: 13 }}>Documents</b><div style={{ marginTop: 8 }}><DocList account={live} /></div></div>

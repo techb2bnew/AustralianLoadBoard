@@ -46,13 +46,15 @@ Deno.serve(async (req) => {
     const p = n.profile as any
     if (!copy || !p?.email) return new Response('nothing to send')
 
-    const { data: s } = await admin.from('settings').select('value').eq('key', 'support_email').maybeSingle()
-    const support = (typeof s?.value === 'string' ? s.value : '') || env('SMTP_FROM_EMAIL')
+    // Support address shown in the mail: Settings > Contact details > Email, else the sending address.
+    const { data: s } = await admin.from('settings').select('value').eq('key', 'contact').maybeSingle()
+    const support = (typeof s?.value?.email === 'string' ? s.value.email.trim() : '') || env('SMTP_FROM_EMAIL')
 
     const mail = nodemailer.createTransport({
       host: env('SMTP_HOST'), port: Number(env('SMTP_PORT') || 587),
       secure: Number(env('SMTP_PORT') || 587) === 465,
-      auth: { user: env('SMTP_USER'), pass: env('SMTP_PASS') },
+      // Gmail App Passwords have no spaces; drop any space or line break that came along when it was pasted.
+      auth: { user: env('SMTP_USER').trim(), pass: env('SMTP_PASS').replace(/\s+/g, '') },
     })
     await mail.sendMail({
       from: `"Load Board" <${env('SMTP_FROM_EMAIL')}>`,
