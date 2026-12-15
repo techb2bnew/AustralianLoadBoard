@@ -10,6 +10,22 @@ const DEMO = [
   { label: 'Finance', email: 'finance@loadboard.test', color: 'amber' },
 ]
 
+// Live mode: optional quick-fill buttons. Only emails are read from VITE_QUICKFILL (role:email,role:email).
+// A password is never stored in the code or the build; the person types it (the browser can remember it).
+const QUICK_LABEL: Record<string, { label: string; color: string }> = {
+  super_admin: { label: 'Super Admin', color: 'teal' },
+  support: { label: 'Support', color: 'violet' },
+  finance: { label: 'Finance', color: 'amber' },
+}
+// TESTING ONLY. Passwords (VITE_QUICKFILL_PW, role:password) are bundled into the JavaScript of whichever build has this
+// variable set, so anyone who opens the site can read them. Remove the variable (and redeploy) before real users arrive.
+const QUICK_PW: Record<string, string> = {}
+String(import.meta.env.VITE_QUICKFILL_PW ?? '').split(',').forEach((x) => { const i = x.indexOf(':'); if (i > 0) QUICK_PW[x.slice(0, i).trim()] = x.slice(i + 1) })
+const QUICK = String(import.meta.env.VITE_QUICKFILL ?? '').split(',').map((x) => {
+  const i = x.indexOf(':'); return i < 0 ? null : { role: x.slice(0, i).trim(), email: x.slice(i + 1).trim() }
+}).filter((x): x is { role: string; email: string } => !!x && !!x.email && !!QUICK_LABEL[x.role])
+  .map((x) => ({ label: QUICK_LABEL[x.role].label, color: QUICK_LABEL[x.role].color, email: x.email, pw: QUICK_PW[x.role] ?? '' }))
+
 export default function Login() {
   const { user, ready, signIn } = useAuth()
   const nav = useNavigate()
@@ -87,6 +103,18 @@ export default function Login() {
                 ))}
               </div>
               <small>Password for all: <b>demo1234</b></small>
+            </div>
+          )}
+
+          {!isDemo && QUICK.length > 0 && (
+            <div className="demo-box">
+              <div className="dh"><span className="dot" /> Quick fill · click a role to fill in</div>
+              <div className="dchips">
+                {QUICK.map((d) => (
+                  <button type="button" key={d.email} className={`dc ${d.color}`} onClick={() => { setEmail(d.email); setPw(d.pw); setErr(null) }}>{d.label}</button>
+                ))}
+              </div>
+              {!QUICK.some((d) => d.pw) && <small>Then type your password.</small>}
             </div>
           )}
         </form>
