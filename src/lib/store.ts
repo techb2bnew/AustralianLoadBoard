@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import type { Account, AccountStatus, AuditEntry, Booking, Category, DocItem, DocStatus, Load, Report, Settings, Staff, StaffRole } from './types'
-import { seedAccounts, seedAudit, seedBookings, seedCategories, seedLoads, seedReports, seedSettings, seedStaff } from './seed'
+import { DEFAULT_CONTACT, DEFAULT_NOTIFY, DEFAULT_REQUIRED, seedAccounts, seedAudit, seedBookings, seedCategories, seedLoads, seedReports, seedSettings, seedStaff } from './seed'
 import { supabase, isDemo } from '../supabase/client'
 
 /**
@@ -14,7 +14,7 @@ interface State {
 }
 
 export const ROLE_LABEL = { sender: 'Sender', broker: 'Broker', carrier: 'Transport company', driver: 'Driver' } as const
-const DEFAULT_SETTINGS: Settings = { abn_check_enabled: false, expiry_warning_days: 30, support_email: '' }
+const DEFAULT_SETTINGS: Settings = { abn_check_enabled: false, expiry_warning_days: 30, support_email: '', required_documents: DEFAULT_REQUIRED, contact: DEFAULT_CONTACT, notifications: DEFAULT_NOTIFY }
 
 const KEY = 'alb-admin-demo-v2'
 const demoInitial = (): State => ({

@@ -7,12 +7,17 @@ import { useFeedback } from '../components/Feedback'
 import { Avatar, Badge, Drawer, Empty, Person, roleTone } from '../components/ui'
 import { DocList } from '../components/Docs'
 import { Pager, usePaged } from '../components/Pager'
+import { DOC_KINDS } from '../lib/types'
 import type { Account } from '../lib/types'
+
+const missingDocs = (a: Account, req: Record<string, string[]>) =>
+  (req[a.role] ?? []).filter((k) => !(a.docItems ?? []).some((d) => d.kind === k && d.status !== 'rejected')).map((k) => DOC_KINDS.find((x) => x.kind === k)?.label ?? k)
 
 export default function Verification() {
   const { confirm, toast } = useFeedback()
   const accounts = useStore((s) => s.accounts)
   const abnOn = useStore((s) => s.settings.abn_check_enabled)
+  const required = useStore((s) => s.settings.required_documents)
   const [selId, setSelId] = useState<string | null>(null)
   const sel: Account | null = accounts.find((a) => a.id === selId) ?? null
   const [rejecting, setRejecting] = useState(false)
@@ -48,6 +53,7 @@ export default function Verification() {
             {sel.licence && <><dt>Licence</dt><dd>{sel.licence.number} · class {sel.licence.cls}<small style={{ display: 'block', color: 'var(--muted)' }}>Expires {sel.licence.expiry}</small></dd></>}
           </dl>
           <div><b style={{ fontSize: 13 }}>Documents</b><div style={{ marginTop: 8 }}><DocList account={sel} /></div></div>
+          {sel && missingDocs(sel, required).length > 0 && <div className="alert warn">Cannot approve yet. Missing: {missingDocs(sel, required).join(', ')}.</div>}
           {!abnOn && <div className="alert warn">ABN checksum is OFF (testing). Check the ABN by hand before approving.</div>}
           {rejecting ? (
             <>
@@ -59,7 +65,7 @@ export default function Verification() {
             </>
           ) : (
             <div style={{ display: 'flex', gap: 8 }}>
-              <button className="btn g" onClick={async () => { if (await confirm({ title: `Approve ${sel.name}?`, message: `${sel.business} will be able to post and book. They get a notification and email.`, confirmLabel: 'Approve', tone: 'good' })) { if (await actions.setAccountStatus(sel.id, 'verified')) { toast(`${sel.name} approved`); close() } } }}><Check size={16} /> Approve</button>
+              <button className="btn g" disabled={missingDocs(sel, required).length > 0} title={missingDocs(sel, required).length ? 'Required documents are missing' : undefined} onClick={async () => { if (await confirm({ title: `Approve ${sel.name}?`, message: `${sel.business} will be able to post and book. They get a notification and email.`, confirmLabel: 'Approve', tone: 'good' })) { if (await actions.setAccountStatus(sel.id, 'verified')) { toast(`${sel.name} approved`); close() } } }}><Check size={16} /> Approve</button>
               <button className="btn d" onClick={() => setRejecting(true)}><X size={16} /> Reject</button>
             </div>
           )}

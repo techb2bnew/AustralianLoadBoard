@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Route, Mail, Phone, MapPin, Clock, ShieldCheck, Send } from 'lucide-react'
-import { COMPANY } from '../lib/company'
+import { COMPANY, useCompany } from '../lib/company'
 
 function Shell({ title, sub, children }: { title: string; sub: string; children: React.ReactNode }) {
   return (
@@ -18,6 +18,7 @@ function Shell({ title, sub, children }: { title: string; sub: string; children:
 }
 
 export function PrivacyPolicy() {
+  const COMPANY = useCompany()
   const mail = COMPANY.privacyEmail || COMPANY.email
   return (
     <Shell title="Privacy Policy" sub={`Last updated ${COMPANY.updated}`}>
@@ -81,6 +82,7 @@ export function PrivacyPolicy() {
 }
 
 export function Contact() {
+  const COMPANY = useCompany()
   const [f, setF] = useState({ name: '', email: '', subject: '', message: '' })
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value })
   const items = [

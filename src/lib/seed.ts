@@ -1,4 +1,4 @@
-import type { Account, AuditEntry, Booking, BookingEvent, Category, Load, Report, Settings, Staff } from './types'
+import type { Account, AuditEntry, Booking, BookingEvent, Category, ContactInfo, Load, NotifySwitches, Report, RequiredDocs, Settings, Staff } from './types'
 
 const inDays = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10)
 const day = (n: number) => new Date(Date.now() - n * 864e5).toISOString()
@@ -54,10 +54,14 @@ export const seedAudit: AuditEntry[] = [
   { id: 'e4', at: day(4), actor: 'Arun Sharma', action: 'Removed load', target: 'L-1047' },
 ]
 
+const kindOf = (label: string) =>
+  /ABN/i.test(label) ? 'abn_certificate' : /Insurance/i.test(label) ? 'insurance' : /Rego/i.test(label) ? 'rego'
+  : /Licence photo|Driver licence/i.test(label) ? 'licence_photo' : /Profile/i.test(label) ? 'profile_photo' : /Broker/i.test(label) ? 'broker_licence' : 'other'
+
 export const seedAccounts: Account[] = baseAccounts.map((a) => ({
   ...a,
   docItems: a.docs.map((label, i) => ({
-    id: `${a.id}-d${i}`, label, kind: 'other',
+    id: `${a.id}-d${i}`, label, kind: kindOf(label),
     status: a.status === 'verified' ? 'verified' as const : a.status === 'rejected' && i === 0 ? 'rejected' as const : 'pending' as const,
     expiresOn: /Insurance/.test(label) ? (a.id === 'a6' ? inDays(12) : a.id === 'a10' ? inDays(-3) : '2027-03-31') : undefined,
     path: `demo/${a.id}/${i}.png`,
@@ -70,4 +74,7 @@ export const seedStaff: Staff[] = [
   { id: 's3', name: 'Noah Reid', email: 'finance@loadboard.test', role: 'finance' },
 ]
 
-export const seedSettings: Settings = { abn_check_enabled: false, expiry_warning_days: 30, support_email: 'support@loadboard.example' }
+export const DEFAULT_REQUIRED: RequiredDocs = { sender: ['abn_certificate'], broker: ['abn_certificate'], carrier: ['abn_certificate', 'insurance', 'rego'], driver: ['licence_photo', 'profile_photo'] }
+export const DEFAULT_CONTACT: ContactInfo = { email: '', phone: '', address: '', hours: '', privacy_email: '' }
+export const DEFAULT_NOTIFY: NotifySwitches = { account_status_email: true, expiry_reminders: true, new_load_alerts: true, booking_updates: true }
+export const seedSettings: Settings = { abn_check_enabled: false, expiry_warning_days: 30, support_email: 'support@loadboard.example', required_documents: DEFAULT_REQUIRED, contact: DEFAULT_CONTACT, notifications: DEFAULT_NOTIFY }

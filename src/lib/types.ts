@@ -67,4 +67,14 @@ export interface Report { id: string; against: string; by: string; reason: strin
 
 export interface AuditEntry { id: string; at: string; actor: string; action: string; target: string }
 
-export interface Settings { abn_check_enabled: boolean; expiry_warning_days: number; support_email: string }
+export const DOC_KINDS = [
+  { kind: 'abn_certificate', label: 'ABN certificate' }, { kind: 'insurance', label: 'Insurance certificate' }, { kind: 'rego', label: 'Rego papers' },
+  { kind: 'licence_photo', label: 'Licence photo' }, { kind: 'profile_photo', label: 'Profile photo' }, { kind: 'broker_licence', label: 'Broker licence' },
+] as const
+export type RequiredDocs = Record<AppRole, string[]>
+export interface ContactInfo { email: string; phone: string; address: string; hours: string; privacy_email: string }
+export interface NotifySwitches { account_status_email: boolean; expiry_reminders: boolean; new_load_alerts: boolean; booking_updates: boolean }
+export interface Settings {
+  abn_check_enabled: boolean; expiry_warning_days: number; support_email: string
+  required_documents: RequiredDocs; contact: ContactInfo; notifications: NotifySwitches
+}

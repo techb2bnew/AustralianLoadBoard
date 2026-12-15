@@ -10,7 +10,8 @@ alter table notifications add column if not exists email_error text;
 create or replace function email_on_notification() returns trigger language plpgsql security definer
 set search_path = public, extensions as $$
 begin
-  if new.kind in ('account_verified', 'account_rejected', 'account_suspended') then
+  if new.kind in ('account_verified', 'account_rejected', 'account_suspended')
+     and coalesce((select (value ->> 'account_status_email')::boolean from settings where key = 'notifications'), true) then
     begin
       perform net.http_post(
         url     := 'https://ofkkpbartguasidamtiw.supabase.co/functions/v1/send-email',

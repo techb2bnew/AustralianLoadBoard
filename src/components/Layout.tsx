@@ -2,7 +2,7 @@ import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { LayoutDashboard, ShieldCheck, Users, PackageSearch, Truck, Tags, Flag, Settings, ScrollText, LogOut, Route, UserCog, ChevronDown } from 'lucide-react'
 import { ACCESS, STAFF_ROLE_LABEL, useAuth } from '../lib/auth'
 import { useEffect, useRef, useState } from 'react'
-import { setLiveListener, useStore } from '../lib/store'
+import { useStore } from '../lib/store'
 import { isDemo } from '../supabase/client'
 import { useFeedback } from './Feedback'
 import { Avatar } from './ui'
@@ -25,7 +25,6 @@ export default function Layout() {
   const { user, ready, signOut } = useAuth()
   const { confirm, toast } = useFeedback()
   const loc = useLocation()
-  const [live, setLive] = useState(false)
   const [menu, setMenu] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -35,7 +34,6 @@ export default function Layout() {
     document.addEventListener('mousedown', down); document.addEventListener('keydown', key)
     return () => { document.removeEventListener('mousedown', down); document.removeEventListener('keydown', key) }
   }, [menu])
-  useEffect(() => { setLiveListener(setLive); return () => setLiveListener(() => {}) }, [])
   const loaded = useStore((s) => s.loaded)
   const pending = useStore((s) => s.accounts.filter((a) => a.status === 'pending').length)
   if (!ready) return <Loader full label="" />
