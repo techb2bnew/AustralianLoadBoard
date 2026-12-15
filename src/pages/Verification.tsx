@@ -22,23 +22,30 @@ export default function Verification() {
   const sel: Account | null = accounts.find((a) => a.id === selId) ?? null
   const [rejecting, setRejecting] = useState(false)
   const [reason, setReason] = useState('')
-  const queue = accounts.filter((a) => a.status === 'pending')
-  const { rows, pager } = usePaged(queue)
+  const [tab, setTab] = useState<'pending' | 'rejected'>('pending')
+  const waiting = accounts.filter((a) => a.status === 'pending')
+  const rejectedList = accounts.filter((a) => a.status === 'rejected')
+  const queue = tab === 'pending' ? waiting : rejectedList
+  const { rows, pager } = usePaged(queue, tab)
   const close = () => { setSelId(null); setRejecting(false); setReason('') }
 
   return (
     <>
-      <div className="card"><h3>Waiting for review ({queue.length})</h3>
-        {queue.length === 0 ? <Empty>All caught up. No one is waiting.</Empty> : (
+      <div className="card">
+        <div className="pills">
+          <button className={`pill2 ${tab === 'pending' ? 'on' : ''}`} onClick={() => setTab('pending')}>Waiting for review<span>{waiting.length}</span></button>
+          <button className={`pill2 ${tab === 'rejected' ? 'on' : ''}`} onClick={() => setTab('rejected')}>Rejected<span>{rejectedList.length}</span></button>
+        </div>
+        {queue.length === 0 ? <Empty>{tab === 'pending' ? 'All caught up. No one is waiting.' : 'No rejected applications.'}</Empty> : (
           <div className="tw"><table>
-            <thead><tr><th>Applicant</th><th>Role</th><th>Business / ABN</th><th>State</th><th>Submitted</th><th /></tr></thead>
+            <thead><tr><th>Applicant</th><th>Role</th><th>Business / ABN</th><th>State</th><th>{tab === 'pending' ? 'Submitted' : 'Reason'}</th><th /></tr></thead>
             <tbody>{rows.map((a) => (
               <tr key={a.id} className="click" onClick={() => setSelId(a.id)}>
                 <td><Person name={a.name} sub={a.email} /></td>
                 <td><Badge tone={roleTone[a.role]}>{ROLE_LABEL[a.role]}</Badge></td>
-                <td>{a.business}<small>{formatAbn(a.abn)}</small></td>
-                <td>{a.state}</td><td>{ago(a.submitted)}</td>
-                <td><button className="btn sm p">Review</button></td>
+                <td>{a.business || '—'}{a.abn ? <small>{formatAbn(a.abn)}</small> : null}</td>
+                <td>{a.state || '—'}</td><td>{tab === 'pending' ? ago(a.submitted) : (a.reason || '—')}</td>
+                <td><button className="btn sm p">{tab === 'pending' ? 'Review' : 'View'}</button></td>
               </tr>))}</tbody>
           </table><Pager {...pager} /></div>)}
       </div>
@@ -47,15 +54,16 @@ export default function Verification() {
         <Drawer onClose={close}>
           <div className="dhead"><Avatar name={sel.name} size={56} /><div><h2>{sel.name}</h2><Badge tone={roleTone[sel.role]}>{ROLE_LABEL[sel.role]}</Badge></div></div>
           <dl className="kv">
-            <dt>Business</dt><dd>{sel.business}</dd>
-            <dt>ABN</dt><dd>{formatAbn(sel.abn)} {abnOn && (abnChecksumValid(sel.abn) ? <Badge tone="good">Checksum OK</Badge> : <Badge tone="bad">Checksum failed</Badge>)}</dd>
-            <dt>Email</dt><dd>{sel.email}</dd><dt>Phone</dt><dd>{sel.phone}</dd><dt>State</dt><dd>{sel.state}</dd>
+            <dt>Business</dt><dd>{sel.business || '—'}</dd>
+            <dt>ABN</dt><dd>{sel.abn ? formatAbn(sel.abn) : '—'} {sel.abn && abnOn && (abnChecksumValid(sel.abn) ? <Badge tone="good">Checksum OK</Badge> : <Badge tone="bad">Checksum failed</Badge>)}</dd>
+            <dt>Email</dt><dd>{sel.email}</dd><dt>Phone</dt><dd>{sel.phone}</dd><dt>State</dt><dd>{sel.state || '—'}</dd>
             {sel.licence && <><dt>Licence</dt><dd>{sel.licence.number} · class {sel.licence.cls}<small style={{ display: 'block', color: 'var(--muted)' }}>Expires {sel.licence.expiry}</small></dd></>}
           </dl>
           <div><b style={{ fontSize: 13 }}>Documents</b><div style={{ marginTop: 8 }}><DocList account={sel} /></div></div>
-          {sel && missingDocs(sel, required).length > 0 && <div className="alert warn">Cannot approve yet. Missing: {missingDocs(sel, required).join(', ')}.</div>}
-          {!abnOn && <div className="alert warn">ABN checksum is OFF (testing). Check the ABN by hand before approving.</div>}
-          {rejecting ? (
+          {sel.status === 'rejected' && <div className="alert warn">Rejected{sel.reason ? `: ${sel.reason}` : ''}. The applicant can fix it and apply again; it will come back under Waiting for review.</div>}
+          {sel.status === 'pending' && missingDocs(sel, required).length > 0 && <div className="alert warn">Cannot approve yet. Missing: {missingDocs(sel, required).join(', ')}.</div>}
+          {sel.status === 'pending' && !abnOn && <div className="alert warn">ABN checksum is OFF (testing). Check the ABN by hand before approving.</div>}
+          {sel.status !== 'pending' ? null : rejecting ? (
             <>
               <label className="f">Reason (the applicant will see this)<textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Insurance certificate has expired" /></label>
               <div style={{ display: 'flex', gap: 8 }}>
@@ -69,7 +77,7 @@ export default function Verification() {
               <button className="btn d" onClick={() => setRejecting(true)}><X size={16} /> Reject</button>
             </div>
           )}
-          <p style={{ color: 'var(--muted)', fontSize: 12 }}>The applicant gets an in-app notification, a push alert and an email.</p>
+          {sel.status === 'pending' && <p style={{ color: 'var(--muted)', fontSize: 12 }}>The applicant gets an in-app notification, a push alert and an email.</p>}
         </Drawer>
       )}
     </>
