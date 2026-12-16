@@ -193,6 +193,14 @@ export const actions = {
     if (error || !data) { onError(error?.message ?? 'Could not open the file. Check you have access.'); return null }
     return data.signedUrl
   },
+  /** Proof of delivery of a booking with 5-minute photo links (live only), or null when none was submitted. */
+  async proofFor(bookingId: string): Promise<{ receiver: string; note?: string; at: string; urls: string[] } | null> {
+    if (!supabase) return null
+    const { data } = await supabase.from('delivery_proofs').select('receiver_name, note, photos, submitted_at').eq('booking_id', bookingId).maybeSingle()
+    if (!data) return null
+    const urls = await Promise.all((data.photos as string[]).map(async (p) => (await supabase!.storage.from('pod').createSignedUrl(p, 300)).data?.signedUrl ?? ''))
+    return { receiver: data.receiver_name, note: data.note ?? undefined, at: data.submitted_at, urls: urls.filter(Boolean) }
+  },
   /** Short-lived link to a user's profile photo (live only), or null when there is none. */
   async avatarUrl(profileId: string): Promise<string | null> {
     if (!supabase) return null

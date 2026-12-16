@@ -1,6 +1,7 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Check } from 'lucide-react'
-import { useStore } from '../lib/store'
+import { actions, useStore } from '../lib/store'
 import { JOB_STEPS } from '../lib/types'
 import { dt } from '../lib/format'
 import { useSelId } from '../lib/useSelId'
@@ -12,6 +13,11 @@ export default function Bookings() {
   const [selId, setSel] = useSelId()
   const sel = bookings.find((b) => b.id === selId)
   const { rows, pager } = usePaged(bookings)
+  const [proof, setProof] = useState<Awaited<ReturnType<typeof actions.proofFor>>>(null)
+  useEffect(() => {
+    setProof(null)
+    if (sel && sel.step >= 5) actions.proofFor(sel.id).then(setProof)
+  }, [sel?.id, sel?.step])
   return (
     <>
       <div className="card tw"><table>
@@ -33,6 +39,14 @@ export default function Bookings() {
             {sel.rate != null && <><dt>Agreed rate</dt><dd>${sel.rate.toLocaleString('en-AU')}</dd></>}
             <dt>Booked</dt><dd>{dt(sel.createdAt)}</dd>
           </dl>
+          {proof && (
+            <div className="card" style={{ background: 'var(--soft)', border: 0 }}>
+              <b>Proof of delivery</b>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '10px 0' }}>
+                {proof.urls.map((u) => <a key={u} href={u} target="_blank" rel="noreferrer"><img src={u} alt="Delivery" style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: 10 }} /></a>)}
+              </div>
+              <dl className="kv"><dt>Received by</dt><dd>{proof.receiver}</dd>{proof.note && <><dt>Note</dt><dd>{proof.note}</dd></>}<dt>Submitted</dt><dd>{dt(proof.at)}</dd></dl>
+            </div>)}
           <div><b style={{ fontSize: 13 }}>Job timeline</b>
             <div className="timeline">{JOB_STEPS.map((name, i) => {
               const done = i <= sel.step; const e = sel.events?.find((x) => x.step === i)
