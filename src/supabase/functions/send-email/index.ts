@@ -12,15 +12,15 @@ const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY')
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!))
 
 const COPY: Record<string, { subject: string; heading: string; cta: string }> = {
-  account_verified: { subject: 'Your Load Board account is approved', heading: 'You are approved', cta: 'Open the app and sign in to start posting and booking loads.' },
-  account_rejected: { subject: 'Update on your Load Board account', heading: 'We could not approve your account', cta: 'Fix the points above and submit your details again, or contact support.' },
-  account_suspended: { subject: 'Your Load Board account is suspended', heading: 'Your account is suspended', cta: 'Please contact support to resolve this.' },
+  account_verified: { subject: 'Your LoadMate account is approved', heading: 'You are approved', cta: 'Open the app and sign in to start posting and booking loads.' },
+  account_rejected: { subject: 'Update on your LoadMate account', heading: 'We could not approve your account', cta: 'Fix the points above and submit your details again, or contact support.' },
+  account_suspended: { subject: 'Your LoadMate account is suspended', heading: 'Your account is suspended', cta: 'Please contact support to resolve this.' },
 }
 
 function html(name: string, heading: string, body: string, cta: string, support: string) {
   return `<div style="background:#f4f6f8;padding:24px;font-family:Arial,Helvetica,sans-serif">
   <div style="max-width:520px;margin:auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #e3e8ee">
-    <div style="background:#0E7490;color:#fff;padding:18px 24px;font-size:18px;font-weight:700">Load Board</div>
+    <div style="background:#0E7490;color:#fff;padding:18px 24px;font-size:18px;font-weight:700">LoadMate</div>
     <div style="padding:24px;color:#141922;font-size:15px;line-height:1.55">
       <p style="margin:0 0 8px">Hi ${esc(name)},</p>
       <h2 style="margin:0 0 12px;font-size:20px">${esc(heading)}</h2>
@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
       auth: { user: env('SMTP_USER').trim(), pass: env('SMTP_PASS').replace(/\s+/g, '') },
     })
     await mail.sendMail({
-      from: `"Load Board" <${env('SMTP_FROM_EMAIL')}>`,
+      from: `"LoadMate" <${env('SMTP_FROM_EMAIL')}>`,
       to: p.email,
       subject: copy.subject,
       text: `Hi ${p.full_name},\n\n${copy.heading}.\n${n.body ? n.body + '\n' : ''}\n${copy.cta}\n`,

@@ -50,7 +50,7 @@ export default function Login() {
       <section className="hero">
         <div className="orb o1" /><div className="orb o2" />
         <div className="brand" style={{ padding: 0, fontSize: 20, position: 'relative' }}>
-          <i style={{ background: 'rgba(255,255,255,.18)' }}><Route size={18} /></i>Load Board
+          <i style={{ background: 'rgba(255,255,255,.18)' }}><Route size={18} /></i>LoadMate
         </div>
 
         <div className="hero-mid">
@@ -73,7 +73,7 @@ export default function Login() {
             <div><Lock size={18} /><b>Audit log</b><span>Every action recorded</span></div>
           </div>
         </div>
-        <small className="foot">© Load Board · Staff access only · <Link to="/privacy-policy">Privacy Policy</Link> · <Link to="/contact">Contact us</Link></small>
+        <small className="foot">© LoadMate · Staff access only · <Link to="/privacy-policy">Privacy Policy</Link> · <Link to="/contact">Contact us</Link></small>
       </section>
 
       <section className="lf">

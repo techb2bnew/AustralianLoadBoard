@@ -3,7 +3,7 @@ import { supabase } from '../supabase/client'
 
 // Defaults used until the live values load (and in demo mode). Edit the real values in Settings > Contact details.
 export const COMPANY = {
-  name: 'Australian Load Board',
+  name: 'LoadMate',
   email: '', phone: '', address: '', hours: '', privacyEmail: '',
   updated: '14 December 2026',
 }

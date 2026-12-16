@@ -35,7 +35,7 @@ export default function Loader({ full, label = 'Loading' }: { full?: boolean; la
           <span className="ldr-truck"><BigTruck /></span>
           <span className="line" />
         </div>
-        <small>Load Board · Australia</small>
+        <small>LoadMate · Australia</small>
       </div>
     )
   }

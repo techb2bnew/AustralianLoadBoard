@@ -46,7 +46,7 @@ export default function Layout() {
   return (
     <div className="shell">
       <nav className="side">
-        <div className="brand"><i><Route size={18} /></i><span className="t">Load Board<small>Admin panel · Australia</small></span></div>
+        <div className="brand"><i><Route size={18} /></i><span className="t">LoadMate<small>Admin panel · Australia</small></span></div>
         {MODULES.filter((m) => allowed.includes(m.key)).map((m) => (
           <NavLink key={m.key} to={`/${m.key}`} className={({ isActive }) => `nav ${isActive ? 'on' : ''}`}>
             <m.icon size={18} /><span className="t">{m.label}</span>
