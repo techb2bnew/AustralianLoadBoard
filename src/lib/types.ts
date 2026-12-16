@@ -64,7 +64,9 @@ export interface Booking {
 
 export interface Category { id: string; name: string; special: boolean; enabled: boolean }
 
-export interface Report { id: string; against: string; by: string; reason: string; date: string; status: 'open' | 'resolved'; againstId?: string; byId?: string; loadId?: string }
+export interface Report { id: string; against: string; by: string; reason: string; date: string; status: 'open' | 'resolved'; againstId?: string; byId?: string; loadId?: string
+  againstRole?: AppRole; byRole?: AppRole; loadFrom?: string; loadTo?: string; loadRate?: number; loadRateType?: string; loadStatus?: string
+  note?: string; resolvedAt?: string; resolvedBy?: string }
 
 export interface AuditEntry { id: string; at: string; actor: string; action: string; target: string }
 

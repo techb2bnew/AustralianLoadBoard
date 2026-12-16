@@ -48,9 +48,11 @@ export default function SettingsPage() {
       </div>
       <div className="card"><h3>Contact details</h3>
         <p style={{ color: 'var(--muted)', margin: '0 0 12px', fontSize: 13 }}>Shown on the public Contact and Privacy Policy pages. Anything left empty is hidden.</p>
-        {CONTACT_FIELDS.map((f) => <label className="f" key={f.key}>{f.label}<input value={contact[f.key]} placeholder={f.ph} onChange={(e) => setContact({ ...contact, [f.key]: e.target.value })} /></label>)}
-        {bad && <div className="alert warn">{bad}</div>}
-        <button className="btn p" disabled={!dirty || !!bad} onClick={async () => { if (await actions.updateSettings({ contact: Object.fromEntries(Object.entries(contact).map(([k, v]) => [k, v.trim()])) as unknown as ContactInfo })) toast('Contact details saved') }}>Save contact details</button>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {CONTACT_FIELDS.map((f) => <label className="f" key={f.key}>{f.label}<input value={contact[f.key]} placeholder={f.ph} onChange={(e) => setContact({ ...contact, [f.key]: e.target.value })} /></label>)}
+        </div>
+        {bad && <div className="alert warn" style={{ marginTop: 14 }}>{bad}</div>}
+        <button className="btn p" style={{ marginTop: 18 }} disabled={!dirty || !!bad} onClick={async () => { if (await actions.updateSettings({ contact: Object.fromEntries(Object.entries(contact).map(([k, v]) => [k, v.trim()])) as unknown as ContactInfo })) toast('Contact details saved') }}>Save contact details</button>
       </div>
       <div className="card"><h3>Notifications</h3>
         {NOTIFY.map((n) => (

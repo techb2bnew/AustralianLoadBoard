@@ -73,7 +73,9 @@ export async function refresh() {
     loads: (l.data as Row[]).map((x) => ({ id: x.id, category: x.category, from: x.from, to: x.to, pickup: x.pickup, rate: Number(x.rate), rateType: x.rate_type, negotiable: x.negotiable, poster: x.poster, status: x.status, posterId: x.poster_id ?? undefined, deliveryDate: x.delivery_date ?? undefined, truckType: x.truck_type ?? undefined, weightKg: x.weight_kg ?? undefined, litres: x.litres ?? undefined, pallets: x.pallets ?? undefined, notes: x.notes ?? undefined, createdAt: x.created_at ?? undefined, parentId: x.parent_load_id ?? undefined }) as Load),
     bookings: (b.data as Row[]).map((x) => ({ id: x.id, loadId: x.load_id, route: x.route, carrier: x.carrier, driver: x.driver, step: x.step, rate: x.agreed_rate != null ? Number(x.agreed_rate) : undefined, createdAt: x.created_at ?? undefined, events: x.events ?? [] }) as Booking),
     categories: c.data as Category[],
-    reports: (r.data as Row[]).map((x) => ({ id: x.id, against: x.against, by: x.by, reason: x.reason, date: x.date, status: x.status, againstId: x.against_id ?? undefined, byId: x.reporter_id ?? undefined, loadId: x.load_id ?? undefined }) as Report),
+    reports: (r.data as Row[]).map((x) => ({ id: x.id, against: x.against, by: x.by, reason: x.reason, date: x.date, status: x.status, againstId: x.against_id ?? undefined, byId: x.reporter_id ?? undefined, loadId: x.load_id ?? undefined,
+      againstRole: x.against_role ?? undefined, byRole: x.by_role ?? undefined, loadFrom: x.load_from ?? undefined, loadTo: x.load_to ?? undefined, loadRate: x.load_rate != null ? Number(x.load_rate) : undefined, loadRateType: x.load_rate_type ?? undefined, loadStatus: x.load_status ?? undefined,
+      note: x.resolve_note ?? undefined, resolvedAt: x.resolved_at ?? undefined, resolvedBy: x.resolved_by_name ?? undefined }) as Report),
     audit: ((au.data ?? []) as AuditEntry[]),
   })
 }
@@ -153,9 +155,14 @@ export const actions = {
     commit({ ...state, categories: [...state.categories, { id: crypto.randomUUID(), name, special, enabled: true }], audit: [log('Added category', name), ...state.audit] })
     return true
   },
-  async resolveReport(id: string): Promise<boolean> {
-    if (supabase) return write(supabase.from('reports').update({ status: 'resolved' }).eq('id', id).select('id'))
-    commit({ ...state, reports: state.reports.map((r) => (r.id === id ? { ...r, status: 'resolved' } : r)), audit: [log('Resolved report', id), ...state.audit] })
+  async resolveReport(id: string, note = ''): Promise<boolean> {
+    if (supabase) return write(supabase.from('reports').update({ status: 'resolved', resolve_note: note.trim() || null }).eq('id', id).select('id'))
+    commit({ ...state, reports: state.reports.map((r) => (r.id === id ? { ...r, status: 'resolved', note: note.trim() || undefined, resolvedAt: new Date().toISOString(), resolvedBy: actor } : r)), audit: [log('Resolved report', id), ...state.audit] })
+    return true
+  },
+  async reopenReport(id: string): Promise<boolean> {
+    if (supabase) return write(supabase.from('reports').update({ status: 'open' }).eq('id', id).select('id'))
+    commit({ ...state, reports: state.reports.map((r) => (r.id === id ? { ...r, status: 'open', note: undefined, resolvedAt: undefined, resolvedBy: undefined } : r)), audit: [log('Reopened report', id), ...state.audit] })
     return true
   },
   async updateSettings(patch: Partial<Settings>): Promise<boolean> {
@@ -185,6 +192,14 @@ export const actions = {
     const { data, error } = await supabase.storage.from('documents').createSignedUrl(d.path, 300)
     if (error || !data) { onError(error?.message ?? 'Could not open the file. Check you have access.'); return null }
     return data.signedUrl
+  },
+  /** Short-lived link to a user's profile photo (live only), or null when there is none. */
+  async avatarUrl(profileId: string): Promise<string | null> {
+    if (!supabase) return null
+    const { data: p } = await supabase.from('profiles').select('avatar_path').eq('id', profileId).maybeSingle()
+    if (!p?.avatar_path) return null
+    const { data } = await supabase.storage.from('avatars').createSignedUrl(p.avatar_path, 300)
+    return data?.signedUrl ?? null
   },
   async addStaff(name: string, email: string, role: StaffRole): Promise<string | null> {
     if (supabase) {

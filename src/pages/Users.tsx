@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { actions, ROLE_LABEL, useStore } from '../lib/store'
 import { useAuth } from '../lib/auth'
 import { formatAbn } from '../lib/abn'
@@ -22,6 +22,11 @@ export default function Users() {
     (a.name + a.business + a.email + a.abn).toLowerCase().includes(q.toLowerCase()))
   const { rows, pager } = usePaged(filtered, `${q}|${role}|${st}`)
   const live = selId ? accounts.find((a) => a.id === selId) : undefined
+  const [photo, setPhoto] = useState<string | null>(null)
+  useEffect(() => {
+    setPhoto(null)
+    if (live) actions.avatarUrl(live.id).then(setPhoto)
+  }, [live?.id])
   return (
     <div className="card">
       <div className="tools" style={{ marginBottom: 14 }}>
@@ -41,7 +46,7 @@ export default function Users() {
         </table><Pager {...pager} /></div>)}
       {live && (
         <Drawer onClose={() => setSelId(null)}>
-          <div className="dhead"><Avatar name={live.name} size={56} /><div><h2>{live.name}</h2><div style={{ display: 'flex', gap: 6, marginTop: 4 }}><Badge tone={roleTone[live.role]}>{ROLE_LABEL[live.role]}</Badge><StatusBadge s={live.status} /></div></div></div>
+          <div className="dhead">{photo ? <img src={photo} alt="" style={{ width: 56, height: 56, borderRadius: 16, objectFit: 'cover' }} /> : <Avatar name={live.name} size={56} />}<div><h2>{live.name}</h2><div style={{ display: 'flex', gap: 6, marginTop: 4 }}><Badge tone={roleTone[live.role]}>{ROLE_LABEL[live.role]}</Badge><StatusBadge s={live.status} /></div></div></div>
           <dl className="kv"><dt>Business</dt><dd>{live.business || '—'}</dd><dt>ABN</dt><dd>{live.abn ? formatAbn(live.abn) : '—'}</dd><dt>Email</dt><dd>{live.email}</dd><dt>Phone</dt><dd>{live.phone}</dd><dt>State</dt><dd>{live.state}</dd>
             {live.licence && <><dt>Licence</dt><dd>{live.licence.number} · {live.licence.cls} · exp {live.licence.expiry}</dd></>}
             {live.reason && <><dt>Note</dt><dd>{live.reason}</dd></>}</dl>
