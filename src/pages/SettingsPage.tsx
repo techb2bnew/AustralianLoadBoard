@@ -14,8 +14,8 @@ const CONTACT_FIELDS: { key: keyof ContactInfo; label: string; ph: string }[] = 
 const NOTIFY: { key: keyof NotifySwitches; label: string; note: string }[] = [
   { key: 'account_status_email', label: 'Account status emails', note: 'Email when an account is approved, rejected or suspended. Starts working once email sending is connected.' },
   { key: 'expiry_reminders', label: 'Expiry reminders', note: 'Daily check that warns people before a licence or document expires.' },
-  { key: 'new_load_alerts', label: 'New load alerts', note: 'Tell carriers about new matching loads. Starts working once push alerts are live.' },
-  { key: 'booking_updates', label: 'Booking and job updates', note: 'Tell people when a booking is made or a job step changes. Starts working once push alerts are live.' },
+  { key: 'new_load_alerts', label: 'New load alerts', note: 'Phone alert to transport companies when a new load needs a truck type they have. Off = no phone alert; it still shows in the app's notification list.' },
+  { key: 'booking_updates', label: 'Booking and job updates', note: 'Phone alert when an offer, booking or job step changes. Off = no phone alert; it still shows in the app's notification list.' },
 ]
 
 export default function SettingsPage() {
