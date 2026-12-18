@@ -1,5 +1,5 @@
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
-import { LayoutDashboard, ShieldCheck, Users, PackageSearch, Truck, Tags, Flag, Settings, ScrollText, LogOut, Route, UserCog, ChevronDown } from 'lucide-react'
+import { LayoutDashboard, ShieldCheck, Users, PackageSearch, Truck, Tags, Flag, Settings, ScrollText, LogOut, Route, UserCog, ChevronDown, Menu } from 'lucide-react'
 import { ACCESS, STAFF_ROLE_LABEL, useAuth } from '../lib/auth'
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../lib/store'
@@ -26,6 +26,7 @@ export default function Layout() {
   const { confirm, toast } = useFeedback()
   const loc = useLocation()
   const [menu, setMenu] = useState(false)
+  const [navOpen, setNavOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!menu) return
@@ -34,6 +35,14 @@ export default function Layout() {
     document.addEventListener('mousedown', down); document.addEventListener('keydown', key)
     return () => { document.removeEventListener('mousedown', down); document.removeEventListener('keydown', key) }
   }, [menu])
+  // the phone menu closes when you pick a page or press Escape
+  useEffect(() => { setNavOpen(false) }, [loc.pathname])
+  useEffect(() => {
+    if (!navOpen) return
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setNavOpen(false) }
+    document.addEventListener('keydown', key)
+    return () => document.removeEventListener('keydown', key)
+  }, [navOpen])
   const loaded = useStore((s) => s.loaded)
   const pending = useStore((s) => s.accounts.filter((a) => a.status === 'pending').length)
   if (!ready) return <Loader full label="" />
@@ -45,7 +54,8 @@ export default function Layout() {
 
   return (
     <div className="shell">
-      <nav className="side">
+      <div className={`scrim ${navOpen ? 'open' : ''}`} onClick={() => setNavOpen(false)} aria-hidden="true" />
+      <nav className={`side ${navOpen ? 'open' : ''}`} aria-label="Main menu">
         <div className="brand"><i><Route size={18} /></i><span className="t">LoadMate<small>Admin panel · Australia</small></span></div>
         {MODULES.filter((m) => allowed.includes(m.key)).map((m) => (
           <NavLink key={m.key} to={`/${m.key}`} className={({ isActive }) => `nav ${isActive ? 'on' : ''}`}>
@@ -59,7 +69,7 @@ export default function Layout() {
       </nav>
       <div className="main">
         <header className="top">
-          <div className="ttl">{mod && <span className="ticon"><mod.icon size={20} /></span>}<div><h1>{mod?.label}</h1><p>{mod?.sub}</p></div></div>
+          <div className="ttl"><button className="burger" onClick={() => setNavOpen(true)} aria-label="Open menu" aria-expanded={navOpen}><Menu size={20} /></button>{mod && <span className="ticon"><mod.icon size={20} /></span>}<div><h1>{mod?.label}</h1><p>{mod?.sub}</p></div></div>
           <div className="tright">
             {isDemo && <span className="demo">Demo data · Supabase not connected</span>}
             <div className="umenu" ref={menuRef}>

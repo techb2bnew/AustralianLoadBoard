@@ -118,6 +118,7 @@ export default function Login() {
             </div>
           )}
         </form>
+        <small className="foot-m">© LoadMate · Staff access only · <Link to="/privacy-policy">Privacy Policy</Link> · <Link to="/contact">Contact us</Link></small>
       </section>
     </div>
   )

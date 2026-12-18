@@ -411,3 +411,87 @@ button.uchip{border-radius:10px;padding:4px 12px 4px 4px}
 .setcols{columns:2;column-gap:20px}
 .setcols>.card{break-inside:avoid;display:inline-block;width:100%;margin:0 0 20px;box-sizing:border-box}
 @media(max-width:1000px){.setcols{columns:1}}
+
+/* ===== responsive: tablet and phone ===== */
+.burger,.scrim{display:none}
+img,svg{max-width:100%}
+
+/* tablet (and small laptops): the sidebar shrinks to an icon rail */
+@media(max-width:1000px){
+  .brand{justify-content:center;padding:4px 0 18px}
+  .nav{justify-content:center;padding:10px}
+  .nav .cnt{position:absolute;top:1px;right:5px;margin:0;padding:0 5px;font-size:10px}
+  .me{display:none}
+  .top{padding:14px 20px}
+  .page{padding:20px;gap:18px}
+  .welcome{flex-wrap:wrap}
+  .tw table{min-width:760px}
+}
+
+/* phone: the sidebar becomes a slide-in menu opened from the header */
+@media(max-width:760px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;left:0;top:0;bottom:0;height:100vh;height:100dvh;width:272px;max-width:84vw;z-index:40;transform:translateX(-100%);transition:transform .22s ease;overflow-y:auto}
+  .side.open{transform:none;box-shadow:18px 0 50px rgba(0,0,0,.35)}
+  .side .t{display:inline}
+  .brand{justify-content:flex-start;padding:4px 10px 18px}
+  .nav{justify-content:flex-start;padding:11px 12px}
+  .nav .cnt{position:static;margin-left:auto;padding:1px 7px;font-size:11px}
+  .me{display:block}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(20,25,34,.5);z-index:30;opacity:0;pointer-events:none;transition:opacity .2s}
+  .scrim.open{opacity:1;pointer-events:auto}
+  .burger{display:grid;place-items:center;width:40px;height:40px;flex:none;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;color:var(--ink)}
+
+  .top{padding:10px 14px;gap:10px}
+  .ttl{gap:10px;min-width:0}.ttl>div{min-width:0}
+  .ticon{display:none}
+  .top h1{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top p{display:none}
+  .tright{gap:8px;flex:none}.tright .demo{display:none}
+  .page{padding:14px;gap:14px}
+  .card{padding:16px;border-radius:14px}
+  .card.tw{padding:6px 10px 8px}
+
+  .welcome{flex-direction:column;align-items:flex-start;padding:18px;gap:12px}.welcome h2{font-size:19px}
+  .grid4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .stat{padding:14px}.stat .n{font-size:24px}.si{width:30px;height:30px;right:10px;top:10px}
+  .bar span{width:90px}
+  .exl,.tiles{grid-template-columns:1fr}
+  .qt{width:auto}
+
+  .tools{gap:8px}
+  .tools input{min-width:0;flex:1 1 100%;max-width:none}
+  .tools select{flex:1 1 140px;min-width:0}
+  .pills{gap:6px}
+
+  .drawer{width:100%;padding:18px;gap:14px}
+  .kv{grid-template-columns:104px minmax(0,1fr)}
+  .dr{flex-wrap:wrap;row-gap:8px}.dn{flex:1 1 140px}
+  .dhead{flex-wrap:wrap}
+  .ma{flex-direction:column-reverse}
+  .toasts{left:12px;right:12px;bottom:12px}.toast{justify-content:flex-start}
+  .pager{justify-content:center}.pinfo{width:100%;text-align:center}
+  .pvh{flex-wrap:wrap}.pvm iframe{height:60vh}
+  .lf{padding:20px}.lcard h2{font-size:24px}
+}
+@media(max-width:380px){
+  .grid4{grid-template-columns:1fr}
+  .top h1{font-size:16px}
+}
+
+/* grids and cards may shrink below their content (text then wraps or is cut with ...) instead of widening the page */
+.card,.grid2>*,.grid3>*,.grid4>*{min-width:0}
+@media(max-width:1000px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.grid3{grid-template-columns:minmax(0,1fr)}}
+
+/* login on tablet and phone: a slim brand banner, the form straight away (no long scroll) */
+.foot-m{display:none}
+@media(max-width:900px){
+  .login{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+  .hero{flex:none;padding:16px 20px;gap:0;min-height:0}
+  .hero-mid,.hero .foot{display:none}
+  .lf{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:28px 20px 24px}
+  .lcard{width:min(420px,100%)}
+  .foot-m{display:block;text-align:center;margin-top:24px;color:var(--muted);font-size:12px;line-height:1.7}
+  .foot-m a{color:inherit;text-decoration:underline}
+}

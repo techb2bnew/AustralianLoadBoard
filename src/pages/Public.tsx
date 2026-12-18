@@ -45,7 +45,7 @@ export function PrivacyPolicy() {
 
         <h2>3. Who we share it with</h2>
         <ul>
-          <li><b>Other users, only as needed for a job.</b> For example, a sender sees the carrier and driver assigned to their booking, and a carrier sees pickup and delivery details.</li>
+          <li><b>Other users, only as needed for a job.</b> For example, a sender sees the carrier and driver assigned to their booking, and a carrier sees pickup and delivery details. Once a load is booked, the people on that job can see each other\u2019s name and mobile number (sender and transport company, and transport company and its driver) so they can call about the job, also after delivery in case a call is needed later.</li>
           <li><b>Our staff,</b> who review accounts and documents. Access is limited by role.</li>
           <li><b>Service providers</b> that host data, send email and deliver push notifications on our behalf.</li>
           <li><b>Authorities</b> where the law requires or permits it.</li>
