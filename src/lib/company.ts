@@ -5,7 +5,7 @@ import { supabase } from '../supabase/client'
 export const COMPANY = {
   name: 'LoadMate',
   email: '', phone: '', address: '', hours: '', privacyEmail: '',
-  updated: '14 December 2026',
+  updated: '18 December 2026',
 }
 export type Company = typeof COMPANY
 

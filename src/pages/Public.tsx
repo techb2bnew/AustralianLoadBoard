@@ -29,8 +29,8 @@ export function PrivacyPolicy() {
         <ul>
           <li><b>Account details:</b> name, email, mobile number, role, business name and ABN.</li>
           <li><b>Verification documents:</b> items such as driver licence, ID, insurance certificate, registration and ABN evidence that you upload so we can verify your account.</li>
-          <li><b>Activity:</b> loads you post, offers, bookings, job steps, proof of delivery, messages, ratings and reports.</li>
-          <li><b>Location:</b> only with your consent, to show job progress and match nearby loads.</li>
+          <li><b>Photos:</b> an optional profile photo, and the photos you take as proof of delivery (with the receiver's name and any note you add).</li>
+          <li><b>Activity:</b> loads you post, offers, bookings, job steps, proof of delivery and reports you send us.</li>
           <li><b>Device and usage data:</b> device type, app version, push notification token and basic logs used to keep the service secure.</li>
         </ul>
 
@@ -38,7 +38,7 @@ export function PrivacyPolicy() {
         <ul>
           <li>To create and verify your account and keep the platform safe.</li>
           <li>To let you post, find, book and complete loads.</li>
-          <li>To send notifications about bookings, job steps, document expiry and account status.</li>
+          <li>To send notifications about bookings, job steps, new loads that suit the truck types you run, document expiry and account status.</li>
           <li>To investigate reports, prevent fraud and meet legal obligations.</li>
           <li>To maintain and improve the service.</li>
         </ul>
@@ -53,7 +53,7 @@ export function PrivacyPolicy() {
         <p>We do not sell your personal information.</p>
 
         <h2>4. Overseas storage</h2>
-        <p>Our database and file storage are hosted with a cloud provider in Japan (Tokyo). Your information may therefore be stored and accessed outside Australia. We take reasonable steps to make sure the provider protects it in a way that is consistent with the APPs.</p>
+        <p>Our database and file storage are hosted with a cloud provider in Japan (Tokyo). Push notifications are delivered through Google (Firebase), which may process your device token and the notification text outside Australia. Your information may therefore be stored and accessed outside Australia. We take reasonable steps to make sure the provider protects it in a way that is consistent with the APPs.</p>
 
         <h2>5. Security</h2>
         <p>Documents are stored privately and opened only through short-lived secure links. Access to data is controlled by role, and staff actions are recorded in an audit log. No system is perfectly secure, so please keep your password private.</p>
@@ -64,8 +64,8 @@ export function PrivacyPolicy() {
         <h2>7. Your choices and rights</h2>
         <ul>
           <li>Ask to access or correct the personal information we hold about you.</li>
-          <li>Ask us to delete your account, subject to records we must keep by law.</li>
-          <li>Turn off location or push notifications in your device settings.</li>
+          <li>Edit your details, or delete your account, in the app under Profile. Some records we must keep by law are kept in anonymous form.</li>
+          <li>Turn off push notifications, camera or photo access in your device settings, and switch off new load alerts by leaving your truck types empty in Edit profile.</li>
         </ul>
 
         <h2>8. Complaints</h2>

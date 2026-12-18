@@ -74,8 +74,8 @@ export default function Reports() {
 
           {sel.status === 'open' ? (
             <>
-              <label className="f">What did you do? (optional, note for the team)
-                <textarea rows={3} maxLength={500} value={note} placeholder="e.g. Called both sides, warned the carrier" onChange={(e) => setNote(e.target.value)} />
+              <label className="f">Your reply to the person who reported (they will see this in the app)
+                <textarea rows={3} maxLength={500} value={note} placeholder="e.g. Thanks, we spoke to the carrier and the issue is sorted. Do not include private details of the other side." onChange={(e) => setNote(e.target.value)} />
               </label>
               <button className="btn g" disabled={busy} onClick={() => resolve(sel.id)}>Mark resolved</button>
             </>
