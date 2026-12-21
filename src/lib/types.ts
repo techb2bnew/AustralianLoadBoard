@@ -20,6 +20,7 @@ export interface Account {
   status: AccountStatus
   docs: string[]
   docItems?: DocItem[]
+  truck_types?: string[]
   licence?: { number: string; cls: string; expiry: string }
   reason?: string
 }
@@ -74,6 +75,7 @@ export const DOC_KINDS = [
   { kind: 'abn_certificate', label: 'ABN certificate' }, { kind: 'insurance', label: 'Insurance certificate' }, { kind: 'rego', label: 'Rego papers' },
   { kind: 'licence_photo', label: 'Licence photo' }, { kind: 'profile_photo', label: 'Profile photo' }, { kind: 'broker_licence', label: 'Broker licence' },
 ] as const
+export const TRUCK_LABEL: Record<string, string> = { HR: 'HR · Heavy rigid', HC: 'HC · Heavy combination', MC: 'MC · Multi combination', RT: 'RT · Road train' }
 export type RequiredDocs = Record<AppRole, string[]>
 export interface ContactInfo { email: string; phone: string; address: string; hours: string; privacy_email: string }
 export interface NotifySwitches { account_status_email: boolean; expiry_reminders: boolean; new_load_alerts: boolean; booking_updates: boolean }

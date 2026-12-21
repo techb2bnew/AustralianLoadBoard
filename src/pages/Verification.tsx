@@ -7,7 +7,7 @@ import { useFeedback } from '../components/Feedback'
 import { Avatar, Badge, Drawer, Empty, Person, roleTone } from '../components/ui'
 import { DocList } from '../components/Docs'
 import { Pager, usePaged } from '../components/Pager'
-import { DOC_KINDS } from '../lib/types'
+import { DOC_KINDS, TRUCK_LABEL } from '../lib/types'
 import type { Account } from '../lib/types'
 
 const missingDocs = (a: Account, req: Record<string, string[]>) =>
@@ -57,6 +57,7 @@ export default function Verification() {
             <dt>Business</dt><dd>{sel.business || '—'}</dd>
             <dt>ABN</dt><dd>{sel.abn ? formatAbn(sel.abn) : '—'} {sel.abn && abnOn && (abnChecksumValid(sel.abn) ? <Badge tone="good">Checksum OK</Badge> : <Badge tone="bad">Checksum failed</Badge>)}</dd>
             <dt>Email</dt><dd>{sel.email}</dd><dt>Phone</dt><dd>{sel.phone}</dd><dt>State</dt><dd>{sel.state || '—'}</dd>
+            {sel.role === 'carrier' && <><dt>Truck types</dt><dd>{sel.truck_types?.length ? sel.truck_types.map((t) => TRUCK_LABEL[t] ?? t).join(', ') : 'Not set'}</dd></>}
             {sel.licence && <><dt>Licence</dt><dd>{sel.licence.number} · class {sel.licence.cls}<small style={{ display: 'block', color: 'var(--muted)' }}>Expires {sel.licence.expiry}</small></dd></>}
           </dl>
           <div><b style={{ fontSize: 13 }}>Documents</b><div style={{ marginTop: 8 }}><DocList account={sel} /></div></div>
