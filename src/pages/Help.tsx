@@ -18,7 +18,7 @@ const SECTIONS: { id: string; title: string; who: string; img?: string; intro: s
     note: 'Finance staff see the Dashboard only for now.',
   },
   {
-    id: 'verification', title: 'Verification: approve or reject sign-ups', who: ALL, img: 'verification', intro: 'Every new account waits here before it can post or book.',
+    id: 'verification', title: 'Verification: approve or reject sign-ups', who: ALL, img: 'verification', intro: 'New accounts appear here after the person presses Submit for review in the app.',
     steps: ['Press Review on a person.', 'Check the business name, ABN, phone and state. For a transport company, check the truck types.', 'Open each document with View, then mark it verified or reject it.', 'Press Approve. This is only possible when all required documents are uploaded.', 'To say no, press Reject and write the reason. The person sees the reason in the app, can fix it and apply again.'],
     note: 'When the ABN check is ON, the drawer also shows what the Australian Business Register says about the ABN. Compare the business name before approving.',
   },

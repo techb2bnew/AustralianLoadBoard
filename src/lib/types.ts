@@ -83,3 +83,9 @@ export interface Settings {
   abn_check_enabled: boolean; expiry_warning_days: number; support_email: string
   required_documents: RequiredDocs; contact: ContactInfo; notifications: NotifySwitches
 }
+
+export const STATE_LABEL: Record<string, string> = {
+  NSW: 'New South Wales', VIC: 'Victoria', QLD: 'Queensland', WA: 'Western Australia',
+  SA: 'South Australia', TAS: 'Tasmania', ACT: 'Australian Capital Territory', NT: 'Northern Territory',
+}
+export const stateName = (code?: string) => (code ? STATE_LABEL[code] ?? code : '—')

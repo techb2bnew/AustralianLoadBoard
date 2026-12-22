@@ -67,7 +67,11 @@ export async function refresh() {
   ;(s.data as Row[]).forEach((x) => { (settings as Row)[x.key] = x.value })
   commit({
     loaded: true, settings,
-    accounts: (a.data as Row[]).map((x) => ({ ...x, reason: x.reason ?? undefined, licence: x.licence ?? undefined, docs: x.docs ?? [],
+    // sign-ups that have not pressed "Submit for review" yet stay out of the panel
+    accounts: (a.data as Row[]).filter((x) => x.status !== 'pending' || x.submitted_at)
+      .map((x) => ({ ...x, submitted: x.submitted_at ?? x.submitted }) as Row)
+      .sort((x, y) => String(y.submitted).localeCompare(String(x.submitted)))
+      .map((x) => ({ ...x, reason: x.reason ?? undefined, licence: x.licence ?? undefined, docs: x.docs ?? [],
       docItems: ((x.doc_items ?? []) as Row[]).map((d) => ({ id: d.id, label: d.label, kind: d.kind, status: d.status, expiresOn: d.expires_on ?? undefined, path: d.path ?? undefined }) as DocItem) }) as Account),
     staff: (st.data ?? []) as Staff[],
     loads: (l.data as Row[]).map((x) => ({ id: x.id, category: x.category, from: x.from, to: x.to, pickup: x.pickup, rate: Number(x.rate), rateType: x.rate_type, negotiable: x.negotiable, poster: x.poster, status: x.status, posterId: x.poster_id ?? undefined, deliveryDate: x.delivery_date ?? undefined, truckType: x.truck_type ?? undefined, weightKg: x.weight_kg ?? undefined, litres: x.litres ?? undefined, pallets: x.pallets ?? undefined, notes: x.notes ?? undefined, createdAt: x.created_at ?? undefined, parentId: x.parent_load_id ?? undefined }) as Load),
@@ -93,7 +97,9 @@ export function startRealtime() {
   channel = supabase.channel('admin-live')
   for (const table of ['profiles', 'loads', 'bookings', 'reports', 'load_categories', 'settings', 'audit_logs', 'documents', 'staff']) {
     channel.on('postgres_changes', { event: '*', schema: 'public', table }, (p: { eventType: string; new: Row }) => {
-      if (table === 'profiles' && p.eventType === 'INSERT') notify(`New sign-up: ${p.new.full_name ?? 'someone'} (${ROLE_LABEL[p.new.role as keyof typeof ROLE_LABEL] ?? ''})`)
+      // announce an application when it is submitted, not when the account is first created
+      if (table === 'profiles' && p.eventType === 'UPDATE' && p.new.status === 'pending' && p.new.submitted_at && Date.now() - Date.parse(p.new.submitted_at) < 10_000)
+        notify(`Ready for review: ${p.new.full_name ?? 'someone'} (${ROLE_LABEL[p.new.role as keyof typeof ROLE_LABEL] ?? ''})`)
       if (table === 'reports' && p.eventType === 'INSERT') notify('New report from a user')
       bump()
     })

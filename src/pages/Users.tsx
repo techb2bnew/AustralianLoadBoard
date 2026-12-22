@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { actions, ROLE_LABEL, useStore } from '../lib/store'
 import { useAuth } from '../lib/auth'
 import { formatAbn } from '../lib/abn'
-import { TRUCK_LABEL } from '../lib/types'
+import { TRUCK_LABEL, stateName } from '../lib/types'
 import { useFeedback } from '../components/Feedback'
 import { Avatar, Badge, Drawer, Empty, Person, roleTone, StatusBadge } from '../components/ui'
 import { useSelId } from '../lib/useSelId'
@@ -42,13 +42,13 @@ export default function Users() {
           <tbody>{rows.map((a) => (
             <tr key={a.id} className="click" onClick={() => setSelId(a.id)}>
               <td><Person id={a.id} name={a.name} sub={a.email} /></td><td><Badge tone={roleTone[a.role]}>{ROLE_LABEL[a.role]}</Badge></td>
-              <td>{a.business || '—'}{a.abn ? <small>{formatAbn(a.abn)}</small> : null}</td><td>{a.state || '—'}</td><td><StatusBadge s={a.status} /></td>
+              <td>{a.business || '—'}{a.abn ? <small>{formatAbn(a.abn)}</small> : null}</td><td>{stateName(a.state)}</td><td><StatusBadge s={a.status} /></td>
             </tr>))}</tbody>
         </table><Pager {...pager} /></div>)}
       {live && (
         <Drawer onClose={() => setSelId(null)}>
           <div className="dhead">{photo ? <img src={photo} alt="" style={{ width: 56, height: 56, borderRadius: 16, objectFit: 'cover' }} /> : <Avatar name={live.name} size={56} />}<div><h2>{live.name}</h2><div style={{ display: 'flex', gap: 6, marginTop: 4 }}><Badge tone={roleTone[live.role]}>{ROLE_LABEL[live.role]}</Badge><StatusBadge s={live.status} /></div></div></div>
-          <dl className="kv"><dt>Business</dt><dd>{live.business || '—'}</dd><dt>ABN</dt><dd>{live.abn ? formatAbn(live.abn) : '—'}</dd><dt>Email</dt><dd>{live.email}</dd><dt>Phone</dt><dd>{live.phone}</dd><dt>State</dt><dd>{live.state}</dd>
+          <dl className="kv"><dt>Business</dt><dd>{live.business || '—'}</dd><dt>ABN</dt><dd>{live.abn ? formatAbn(live.abn) : '—'}</dd><dt>Email</dt><dd>{live.email}</dd><dt>Phone</dt><dd>{live.phone}</dd><dt>State</dt><dd>{stateName(live.state)}</dd>
             {live.role === 'carrier' && <><dt>Truck types</dt><dd>{live.truck_types?.length ? live.truck_types.map((t) => TRUCK_LABEL[t] ?? t).join(', ') : 'Not set'}</dd></>}
             {live.licence && <><dt>Licence</dt><dd>{live.licence.number} · {live.licence.cls} · exp {live.licence.expiry}</dd></>}
             {live.reason && <><dt>Note</dt><dd>{live.reason}</dd></>}</dl>
