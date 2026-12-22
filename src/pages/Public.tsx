@@ -8,7 +8,7 @@ function Shell({ title, sub, children }: { title: string; sub: string; children:
     <div className="pub">
       <header className="pub-top">
         <Link to="/login" className="pub-brand"><i><Route size={18} /></i>{COMPANY.name}</Link>
-        <nav><Link to="/privacy-policy">Privacy Policy</Link><Link to="/contact">Contact us</Link></nav>
+        <nav><Link to="/help">How to use</Link><Link to="/privacy-policy">Privacy Policy</Link><Link to="/contact">Contact us</Link></nav>
       </header>
       <section className="pub-hero"><h1>{title}</h1><p>{sub}</p></section>
       <main className="pub-body">{children}</main>

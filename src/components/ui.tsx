@@ -1,3 +1,4 @@
+import { useAvatar } from './useAvatar'
 import type { ReactNode } from 'react'
 import { X } from 'lucide-react'
 import type { AccountStatus, AppRole } from '../lib/types'
@@ -31,14 +32,16 @@ export function Toggle({ on, onChange }: { on: boolean; onChange: () => void }) 
 export const Empty = ({ children }: { children: ReactNode }) => <div className="empty">{children}</div>
 
 const AV = ['#0E7490', '#6D28D9', '#D97706', '#15803D', '#B91C1C', '#0369A1']
-export function Avatar({ name, size = 36 }: { name: string; size?: number }) {
+export function Avatar({ name, size = 36, id }: { name: string; size?: number; id?: string }) {
+  const photo = useAvatar(id)
+  if (photo) return <img className="av" src={photo} alt="" style={{ width: size, height: size, objectFit: 'cover' }} />
   const i = [...name].reduce((s, c) => s + c.charCodeAt(0), 0) % AV.length
   const ini = name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase()
   return <span className="av" style={{ width: size, height: size, background: AV[i], fontSize: size * 0.38 }}>{ini}</span>
 }
 
-export function Person({ name, sub }: { name: string; sub?: string }) {
-  return <div className="person"><Avatar name={name} /><div><b>{name}</b>{sub && <small>{sub}</small>}</div></div>
+export function Person({ name, sub, id }: { name: string; sub?: string; id?: string }) {
+  return <div className="person"><Avatar name={name} id={id} /><div><b>{name}</b>{sub && <small>{sub}</small>}</div></div>
 }
 
 export function Donut({ parts }: { parts: { n: number; color: string; label: string }[] }) {

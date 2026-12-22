@@ -1,5 +1,5 @@
 import { NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
-import { LayoutDashboard, ShieldCheck, Users, PackageSearch, Truck, Tags, Flag, Settings, ScrollText, LogOut, Route, UserCog, ChevronDown, Menu } from 'lucide-react'
+import { LayoutDashboard, ShieldCheck, Users, PackageSearch, Truck, Tags, Flag, Settings, ScrollText, LogOut, Route, UserCog, ChevronDown, Menu, BookOpen } from 'lucide-react'
 import { ACCESS, STAFF_ROLE_LABEL, useAuth } from '../lib/auth'
 import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../lib/store'
@@ -21,7 +21,7 @@ export const MODULES = [
   { key: 'audit', label: 'Audit log', sub: 'Who did what, and when', icon: ScrollText },
 ] as const
 
-export default function Layout() {
+export default function Layout({ children }: { children?: React.ReactNode }) {
   const { user, ready, signOut } = useAuth()
   const { confirm, toast } = useFeedback()
   const loc = useLocation()
@@ -49,8 +49,10 @@ export default function Layout() {
   if (!user) return <Navigate to="/login" replace />
   const allowed = ACCESS[user.role]
   const key = loc.pathname.split('/')[1] || 'dashboard'
-  const mod = MODULES.find((m) => m.key === key)
-  if (mod && !allowed.includes(mod.key)) return <Navigate to="/dashboard" replace />
+  const module = MODULES.find((m) => m.key === key)
+  if (module && !allowed.includes(module.key)) return <Navigate to="/dashboard" replace />
+  // the guide is open to every staff role, so it is not in MODULES
+  const mod = key === 'help' ? { label: 'How to use', sub: 'A short guide to every page', icon: BookOpen } : module
 
   return (
     <div className="shell">
@@ -63,6 +65,7 @@ export default function Layout() {
             {m.key === 'verification' && pending > 0 && <span className="cnt">{pending}</span>}
           </NavLink>
         ))}
+        <NavLink to="/help" className={({ isActive }) => `nav ${isActive ? 'on' : ''}`}><BookOpen size={18} /><span className="t">How to use</span></NavLink>
         <div className="sp" />
         <div className="me"><b>{user.name}</b><span className="t">{STAFF_ROLE_LABEL[user.role]}</span>
           <button onClick={async () => { if (await confirm({ title: 'Sign out?', message: 'You will need to sign in again to continue.', confirmLabel: 'Sign out', tone: 'primary' })) { signOut(); toast('Signed out', 'info') } }}><LogOut size={12} style={{ verticalAlign: -2 }} /> Sign out</button></div>
@@ -85,7 +88,7 @@ export default function Layout() {
             </div>
           </div>
         </header>
-        <main className="page">{loaded ? <Outlet /> : <Loader label="Loading your data" />}</main>
+        <main className="page">{children ?? (loaded ? <Outlet /> : <Loader label="Loading your data" />)}</main>
       </div>
     </div>
   )

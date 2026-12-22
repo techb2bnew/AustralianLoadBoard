@@ -33,7 +33,7 @@ export default function SettingsPage() {
   return (
     <div className="setcols">
       <div className="card"><h3>Platform rules</h3>
-        <div className="sw"><div><b>ABN checksum check</b><p>OFF for testing: any 11-digit number is accepted and staff approve by hand. ON: the number must pass the checksum.</p></div>
+        <div className="sw"><div><b>ABN checksum check</b><p>OFF for testing: any 11-digit number is accepted and staff approve by hand. ON: the number must pass the checksum, and it is looked up on the Australian Business Register (needs the ABN Lookup key).</p></div>
           <Toggle on={s.abn_check_enabled} onChange={async () => { const on = !s.abn_check_enabled; if (await confirm({ title: on ? 'Turn ABN check ON?' : 'Turn ABN check OFF?', message: on ? 'New sign-ups with an ABN that fails the checksum will be blocked.' : 'Any 11-digit ABN will be accepted. Staff must check it by hand.', confirmLabel: on ? 'Turn on' : 'Turn off', tone: on ? 'primary' : 'danger' })) { if (await actions.updateSettings({ abn_check_enabled: on })) toast(`ABN check ${on ? 'ON' : 'OFF'}`) } }} /></div>
         <div className="sw"><div><b>Expiry warning window</b><p>Days before a licence or vehicle document expires that warnings start.</p></div>
           <select className="selbox" value={s.expiry_warning_days} onChange={async (e) => { if (await actions.updateSettings({ expiry_warning_days: Number(e.target.value) })) toast('Warning window saved') }}>

@@ -15,6 +15,7 @@ import { FeedbackProvider } from './components/Feedback'
 import StaffPage from './pages/StaffPage'
 import SetPassword from './pages/SetPassword'
 import { Contact, PrivacyPolicy } from './pages/Public'
+import HelpRoute from './pages/HelpRoute'
 
 export default function App() {
   return (
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/privacy-policy" element={<PrivacyPolicy />} />
           <Route path="/privacy" element={<Navigate to="/privacy-policy" replace />} />
           <Route path="/contact" element={<Contact />} />
+          <Route path="/help" element={<HelpRoute />} />
           <Route element={<Layout />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/verification" element={<Verification />} />

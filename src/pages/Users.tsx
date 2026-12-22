@@ -41,7 +41,7 @@ export default function Users() {
           <thead><tr><th>Name</th><th>Role</th><th>Business</th><th>State</th><th>Status</th></tr></thead>
           <tbody>{rows.map((a) => (
             <tr key={a.id} className="click" onClick={() => setSelId(a.id)}>
-              <td><Person name={a.name} sub={a.email} /></td><td><Badge tone={roleTone[a.role]}>{ROLE_LABEL[a.role]}</Badge></td>
+              <td><Person id={a.id} name={a.name} sub={a.email} /></td><td><Badge tone={roleTone[a.role]}>{ROLE_LABEL[a.role]}</Badge></td>
               <td>{a.business || '—'}{a.abn ? <small>{formatAbn(a.abn)}</small> : null}</td><td>{a.state || '—'}</td><td><StatusBadge s={a.status} /></td>
             </tr>))}</tbody>
         </table><Pager {...pager} /></div>)}

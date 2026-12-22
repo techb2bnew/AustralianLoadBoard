@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { ArrowRight, Eye, EyeOff, Lock, Mail, MapPin, PackageCheck, Route, ShieldCheck, Truck } from 'lucide-react'
+import { ArrowRight, Eye, EyeOff, Lock, Mail, MapPin, PackageCheck, Route, ShieldCheck, Truck, BookOpen } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { isDemo } from '../supabase/client'
 
@@ -120,6 +120,8 @@ export default function Login() {
         </form>
         <small className="foot-m">© B2B LoadMate · Staff access only · <Link to="/privacy-policy">Privacy Policy</Link> · <Link to="/contact">Contact us</Link></small>
       </section>
+
+      <Link to="/help" className="help-fab"><i><BookOpen size={17} /></i>How to use</Link>
     </div>
   )
 }

@@ -49,7 +49,7 @@ export default function Dashboard() {
         <div className="card">
           <div className="ch"><h3>Verification queue</h3><Link to="/verification" className="lnk">View all <ArrowRight size={14} /></Link></div>
           {queue.length === 0 ? <div className="empty">No one is waiting.</div> : queue.slice(0, 4).map((a) => (
-            <div className="qrow" key={a.id}><Avatar name={a.name} />
+            <div className="qrow" key={a.id}><Avatar id={a.id} name={a.name} />
               <div className="qm"><b>{a.name}</b><small>{a.business}</small></div>
               <Badge tone={roleTone[a.role]}>{ROLE_LABEL[a.role]}</Badge><span className="qt">{ago(a.submitted)}</span></div>))}
         </div>

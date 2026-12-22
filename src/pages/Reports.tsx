@@ -50,7 +50,7 @@ export default function Reports() {
             <tbody>{rows.map((r) => (
               <tr key={r.id} className="click" onClick={() => setSel(r.id)}>
                 <td><b>{r.id}</b>{r.loadId && <small>{r.loadId}</small>}</td>
-                <td><Person name={r.against} sub={roleName(r.againstRole)} /></td>
+                <td><Person id={r.againstId} name={r.against} sub={roleName(r.againstRole)} /></td>
                 <td>{r.by}{r.byRole && <small>{roleName(r.byRole)}</small>}</td>
                 <td>{r.reason}</td><td>{ago(r.date)}</td>
                 <td><Badge tone={r.status === 'open' ? 'amber' : 'good'}>{r.status}</Badge></td>

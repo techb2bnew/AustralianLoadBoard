@@ -9,6 +9,7 @@ import { DocList } from '../components/Docs'
 import { Pager, usePaged } from '../components/Pager'
 import { DOC_KINDS, TRUCK_LABEL } from '../lib/types'
 import type { Account } from '../lib/types'
+import { AbnRegister } from '../components/AbnRegister'
 
 const missingDocs = (a: Account, req: Record<string, string[]>) =>
   (req[a.role] ?? []).filter((k) => !(a.docItems ?? []).some((d) => d.kind === k && d.status !== 'rejected')).map((k) => DOC_KINDS.find((x) => x.kind === k)?.label ?? k)
@@ -41,7 +42,7 @@ export default function Verification() {
             <thead><tr><th>Applicant</th><th>Role</th><th>Business / ABN</th><th>State</th><th>{tab === 'pending' ? 'Submitted' : 'Reason'}</th><th /></tr></thead>
             <tbody>{rows.map((a) => (
               <tr key={a.id} className="click" onClick={() => setSelId(a.id)}>
-                <td><Person name={a.name} sub={a.email} /></td>
+                <td><Person id={a.id} name={a.name} sub={a.email} /></td>
                 <td><Badge tone={roleTone[a.role]}>{ROLE_LABEL[a.role]}</Badge></td>
                 <td>{a.business || '—'}{a.abn ? <small>{formatAbn(a.abn)}</small> : null}</td>
                 <td>{a.state || '—'}</td><td>{tab === 'pending' ? ago(a.submitted) : (a.reason || '—')}</td>
@@ -52,10 +53,11 @@ export default function Verification() {
 
       {sel && (
         <Drawer onClose={close}>
-          <div className="dhead"><Avatar name={sel.name} size={56} /><div><h2>{sel.name}</h2><Badge tone={roleTone[sel.role]}>{ROLE_LABEL[sel.role]}</Badge></div></div>
+          <div className="dhead"><Avatar key={sel.id} id={sel.id} name={sel.name} size={56} /><div><h2>{sel.name}</h2><Badge tone={roleTone[sel.role]}>{ROLE_LABEL[sel.role]}</Badge></div></div>
           <dl className="kv">
             <dt>Business</dt><dd>{sel.business || '—'}</dd>
             <dt>ABN</dt><dd>{sel.abn ? formatAbn(sel.abn) : '—'} {sel.abn && abnOn && (abnChecksumValid(sel.abn) ? <Badge tone="good">Checksum OK</Badge> : <Badge tone="bad">Checksum failed</Badge>)}</dd>
+            {sel.abn && abnOn && <AbnRegister key={sel.id} abn={sel.abn} />}
             <dt>Email</dt><dd>{sel.email}</dd><dt>Phone</dt><dd>{sel.phone}</dd><dt>State</dt><dd>{sel.state || '—'}</dd>
             {sel.role === 'carrier' && <><dt>Truck types</dt><dd>{sel.truck_types?.length ? sel.truck_types.map((t) => TRUCK_LABEL[t] ?? t).join(', ') : 'Not set'}</dd></>}
             {sel.licence && <><dt>Licence</dt><dd>{sel.licence.number} · class {sel.licence.cls}<small style={{ display: 'block', color: 'var(--muted)' }}>Expires {sel.licence.expiry}</small></dd></>}
