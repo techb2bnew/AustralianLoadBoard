@@ -56,7 +56,7 @@ export default function Layout() {
     <div className="shell">
       <div className={`scrim ${navOpen ? 'open' : ''}`} onClick={() => setNavOpen(false)} aria-hidden="true" />
       <nav className={`side ${navOpen ? 'open' : ''}`} aria-label="Main menu">
-        <div className="brand"><i><Route size={18} /></i><span className="t">LoadMate<small>Admin panel · Australia</small></span></div>
+        <div className="brand"><i><Route size={18} /></i><span className="t">B2B LoadMate<small>Admin panel · Australia</small></span></div>
         {MODULES.filter((m) => allowed.includes(m.key)).map((m) => (
           <NavLink key={m.key} to={`/${m.key}`} className={({ isActive }) => `nav ${isActive ? 'on' : ''}`}>
             <m.icon size={18} /><span className="t">{m.label}</span>
